@@ -1,4 +1,4 @@
-// 「今の内容で試しに送る」：その端末にだけ、今日の文面をすぐ送る
+// 登録した直後に、その端末にだけ今の文面を1通送る
 import { loadEngine } from "../lib/engine.js";
 import { validSubscription } from "../lib/store.js";
 import { send } from "../lib/push.js";

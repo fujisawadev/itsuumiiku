@@ -329,7 +329,7 @@ dialog.sheet::backdrop{background:rgba(4,18,26,.45)}
 <div class="a2hs" id="a2hs" hidden role="dialog" aria-labelledby="a2hsTitle">
   <div class="a2card">
     <button class="a2x" id="a2hsClose" type="button" aria-label="閉じる"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
-    <div class="a2head"><img src="icon-180.png?v=3" alt="" width="40" height="40"><b id="a2hsTitle">ホーム画面に追加</b></div>
+    <div class="a2head"><img src="icon-180.png?v=3" alt="" width="40" height="40"><span><b id="a2hsTitle">毎朝、入りどきを通知</b><small>ホーム画面に追加するだけ</small></span></div>
     <div class="a2body" id="a2hsBody"></div>
   </div>
   <span class="a2arrow" id="a2hsArrow" aria-hidden="true"></span>
@@ -1008,7 +1008,7 @@ if(STANDALONE){
   let sub=null;
   const paint=()=>{
     btn.setAttribute("aria-pressed",String(!!sub)); stop.hidden=!sub; go.hidden=false; go.disabled=false;
-    if(sub){ msg.textContent="毎朝6時ごろ、今週いつ入るべきかが届きます。"; go.textContent="今の内容で試しに送る"; }
+    if(sub){ msg.textContent="毎朝6時ごろ、今週いつ入るべきかが届きます。"; go.hidden=true; }
     else if(!supported&&isIOS&&!STANDALONE){ msg.textContent="ホーム画面に追加すると、毎朝6時ごろ今週いつ入るべきかが届きます。"; go.hidden=true; }
     else if(!supported){ msg.textContent="このブラウザは通知に対応していません。"; go.hidden=true; }
     else { msg.textContent="毎朝6時ごろ、今週いつ入るべきかを届けます。"; go.textContent="受け取る"; }
@@ -1020,18 +1020,14 @@ if(STANDALONE){
   go.onclick=async()=>{
     go.disabled=true;
     try{
-      if(sub){
-        const r=await api("POST","/api/push-test",sub,{delay:3});
-        msg.textContent=r.ok?"送りました。数秒で届きます。":"送れませんでした（"+r.status+"）";
-        go.disabled=false; return;
-      }
       const perm=await Notification.requestPermission();
       if(perm!=="granted"){ msg.textContent="通知が許可されていません。設定アプリの「通知」から許可できます。"; go.disabled=false; return; }
       const reg=await navigator.serviceWorker.ready;
       const s=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(VAPID)});
       const r=await api("POST","/api/subscribe",s);
       if(!r.ok) throw new Error(r.status);
-      sub=s; paint(); msg.textContent="登録しました。明日の朝から届きます。";
+      sub=s; paint(); msg.textContent="登録しました。今週の見通しをさっそく1通送ります。";
+      api("POST","/api/push-test",s,{delay:2}).catch(()=>{});
     }catch(e){ msg.textContent="うまくいきませんでした："+(e.message||e); go.disabled=false; }
   };
   stop.onclick=async()=>{
