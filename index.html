@@ -263,6 +263,7 @@ dialog.sheet::backdrop{background:rgba(4,18,26,.45)}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 .ntest p{margin:0 0 14px;color:var(--muted);font-size:14px}
 .ntest .a2btn{margin-top:4px}
+.a2done{margin:0;font-size:14px;font-weight:600}
 .ntest .nstop{display:block;width:100%;margin-top:10px;border:0;background:none;color:var(--muted)}
 </style>
 </head>
@@ -272,7 +273,7 @@ dialog.sheet::backdrop{background:rgba(4,18,26,.45)}
     <h1 class="logo"><img src="logo.png?v=4" alt="いつ海いく？" width="94" height="28"></h1>
     <button class="place" id="placeBtn" type="button" aria-haspopup="dialog"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="placeName">峰ヶ原</span><svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="hbtns">
-      <button class="iconbtn" id="openNotify" type="button" aria-label="毎朝の通知" title="毎朝の通知"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bellbody" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
+      <button class="iconbtn" id="openNotify" type="button" aria-label="毎朝の通知" title="毎朝の通知"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bellbody" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="dot" id="bellDot" hidden></span></button>
       <button class="iconbtn" id="openSettings" type="button" aria-label="「いい」の定義を調整" title="「いい」の定義を調整"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2" fill="var(--panel)"/><circle cx="15" cy="12" r="2.2" fill="var(--panel)"/><circle cx="7" cy="17" r="2.2" fill="var(--panel)"/></svg><span class="dot" id="modDot" hidden></span></button>
     </div>
   </header>
@@ -329,7 +330,7 @@ dialog.sheet::backdrop{background:rgba(4,18,26,.45)}
 <div class="a2hs" id="a2hs" hidden role="dialog" aria-labelledby="a2hsTitle">
   <div class="a2card">
     <button class="a2x" id="a2hsClose" type="button" aria-label="閉じる"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
-    <div class="a2head"><img src="icon-180.png?v=3" alt="" width="40" height="40"><span><b id="a2hsTitle">毎朝、入りどきを通知</b><small>ホーム画面に追加するだけ</small></span></div>
+    <div class="a2head"><img src="icon-180.png?v=3" alt="" width="40" height="40"><span><b id="a2hsTitle">毎朝、入りどきを通知</b><small id="a2hsSub">ホーム画面に追加するだけ</small></span></div>
     <div class="a2body" id="a2hsBody"></div>
   </div>
   <span class="a2arrow" id="a2hsArrow" aria-hidden="true"></span>
@@ -941,7 +942,8 @@ async function init(){
   renderAll();
 }
 
-// ホーム画面に追加の案内。環境ごとに出し分ける（確認用に ?a2hs=ios|ioschrome|line|android|off で強制できる）
+// 「毎朝、入りどきを通知」バナー。通知をオンにしてもらう入口で、iOSのSafariではそのためのホーム画面追加を案内する
+// 確認用に ?a2hs=notify|ios|ioschrome|line|android|off で強制できる
 (()=>{
   const el=document.getElementById("a2hs"), body=document.getElementById("a2hsBody"), arrow=document.getElementById("a2hsArrow");
   const ua=navigator.userAgent, q=new URLSearchParams(location.search).get("a2hs");
@@ -950,12 +952,22 @@ async function init(){
   const isLINE=/ Line\//i.test(ua), isInApp=isLINE||/FBAN|FBAV|Instagram/i.test(ua), isCriOS=/CriOS/.test(ua), isAndroid=/Android/i.test(ua);
   let deferred=null;
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
-  const KEY="a2hs-dismissed-at", WAIT=14*24*3600e3;
+  const KEY="a2hs-dismissed-at", WAIT=7*24*3600e3;
   let dismissed=false; try{ dismissed=Date.now()-(+localStorage.getItem(KEY)||0)<WAIT; }catch(e){}
   const SHARE=`<svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`, PLUS=`<svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
+  const sub=document.getElementById("a2hsSub");
   function render(mode){
-    el.classList.toggle("top",mode==="ioschrome"); arrow.className="a2arrow"+(mode==="line"||mode==="android"?" none":"");
-    if(mode==="ios"||mode==="ioschrome"){
+    el.classList.toggle("top",mode==="ioschrome"); arrow.className="a2arrow"+(mode==="line"||mode==="android"||mode==="notify"?" none":"");
+    sub.textContent=mode==="notify"?"今週いつ入るべきかを、毎朝6時ごろ":"ホーム画面に追加するだけ";
+    if(mode==="notify"){
+      body.innerHTML=`<button class="a2btn" id="a2hsNotify" type="button">通知をオンにする</button>`;
+      document.getElementById("a2hsNotify").onclick=async e=>{
+        e.currentTarget.disabled=true;
+        let r="error"; try{ r=await NOTIFY.enable(); }catch(err){}
+        if(r==="on"){ body.innerHTML=`<p class="a2done">オンにしました。さっそく1通送ります。</p>`; setTimeout(()=>hide(false),2200); }
+        else hide(true);
+      };
+    }else if(mode==="ios"||mode==="ioschrome"){
       body.innerHTML=`<div class="a2steps">
         <div class="a2step"><i>1</i><span>${mode==="ios"?"下の":"右上の"} ${SHARE} をタップ</span></div>
         <span class="a2sep">›</span>
@@ -972,12 +984,17 @@ async function init(){
   function hide(remember){ el.hidden=true; if(remember){ try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){} } }
   document.getElementById("a2hsClose").onclick=()=>hide(true);
   if(q){ if(q!=="off") show(q); return; }
-  if(standalone||dismissed) return;
+  if(dismissed) return;
+  setTimeout(async()=>{
+    const st=await NOTIFY.ready;
+    if(st==="off"&&(standalone||isAndroid)) show("notify");
+  },2500);
+  if(standalone||isAndroid) return;
   let mode=null;
   if(isLINE) mode="line";
   else if(isIOS&&!isInApp) mode=isCriOS?"ioschrome":"ios";
   if(mode){ setTimeout(()=>show(mode),2500); return; }
-  window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferred=e; if(isAndroid) setTimeout(()=>show("android"),2500); });
+  window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferred=e; });
   window.addEventListener("appinstalled",()=>hide(true));
 })();
 // ホーム画面から開いたときの更新：戻ってきたら古い予報を取り直す＋上に引っ張って再読み込み
@@ -995,40 +1012,48 @@ if(STANDALONE){
     else { ptr.style.transform=""; ptr.style.opacity=0; } });
 }
 
-// 毎朝の通知（ヘッダーのベル）
-(()=>{
+// 毎朝の通知。ベル（状態の確認・オンオフ）とバナー（オンにする入口）の両方から使う
+const NOTIFY=(()=>{
   const VAPID="BOCZUoWd-l7xMT7b8z28rLeYwyJmlnIz9hqmKkiav_72_zHk7EBjeve5c87-PqctIsWoowEpexypNgzb9shfxl4";
-  const btn=document.getElementById("openNotify"), dlg=document.getElementById("notify"), msg=document.getElementById("notifyMsg"), go=document.getElementById("notifyGo"), stop=document.getElementById("notifyStop");
+  const btn=document.getElementById("openNotify"), dot=document.getElementById("bellDot"), dlg=document.getElementById("notify"), msg=document.getElementById("notifyMsg"), go=document.getElementById("notifyGo"), stop=document.getElementById("notifyStop");
   const supported="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
   const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const isAndroid=/Android/i.test(navigator.userAgent);
   const key=b=>{ const t=atob((b+"=".repeat((4-b.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(t,c=>c.charCodeAt(0)); };
   const params=()=>{ const o={}; for(const k of PKEYS){ o[k]={}; for(const n in DEFAULTS[k]) if(typeof DEFAULTS[k][n]==="number"&&P[k][n]!==DEFAULTS[k][n]) o[k][n]=P[k][n]; } return o; };
   const api=(m,path,sub,extra)=>fetch(path,{method:m,headers:{"Content-Type":"application/json"},body:JSON.stringify({subscription:sub,params:params(),...extra})});
-  const getSub=async()=>supported&&Notification.permission==="granted"?(await (await navigator.serviceWorker.ready).pushManager.getSubscription()):null;
   let sub=null;
+  // on：受け取っている / off：この場でオンにできる / denied：iOSの設定で拒否 / install：先にホーム画面に追加が必要 / unsupported
+  const state=()=>sub?"on":!supported?(isIOS&&!STANDALONE?"install":"unsupported"):Notification.permission==="denied"?"denied":"off";
   const paint=()=>{
-    btn.setAttribute("aria-pressed",String(!!sub)); stop.hidden=!sub; go.hidden=false; go.disabled=false;
-    if(sub){ msg.textContent="毎朝6時ごろ、今週いつ入るべきかが届きます。"; go.hidden=true; }
-    else if(!supported&&isIOS&&!STANDALONE){ msg.textContent="ホーム画面に追加すると、毎朝6時ごろ今週いつ入るべきかが届きます。"; go.hidden=true; }
-    else if(!supported){ msg.textContent="このブラウザは通知に対応していません。"; go.hidden=true; }
-    else { msg.textContent="毎朝6時ごろ、今週いつ入るべきかを届けます。"; go.textContent="受け取る"; }
+    const st=state();
+    btn.setAttribute("aria-pressed",String(st==="on")); stop.hidden=st!=="on"; go.hidden=st!=="off"; go.disabled=false; go.textContent="通知をオンにする";
+    dot.hidden=!(st==="off"&&(STANDALONE||isAndroid));
+    msg.textContent={on:"毎朝6時ごろ、今週いつ入るべきかが届きます。",off:"毎朝6時ごろ、今週いつ入るべきかを届けます。",denied:"通知が許可されていません。設定アプリ →「通知」→「いつ海いく？」からオンにできます。",install:"ホーム画面に追加すると、毎朝6時ごろ今週いつ入るべきかが届きます。",unsupported:"このブラウザは通知に対応していません。"}[st];
   };
-  getSub().then(s=>{ sub=s; paint(); if(s) api("POST","/api/subscribe",s).catch(()=>{}); }).catch(paint);
+  const ready=(async()=>{
+    try{ if(supported&&Notification.permission==="granted"){ sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if(sub) api("POST","/api/subscribe",sub).catch(()=>{}); } }catch(e){}
+    paint(); return state();
+  })();
+  // 通知をオンにする（iOSの許可ダイアログ → 送り先を登録 → さっそく1通送る）
+  async function enable(){
+    const perm=await Notification.requestPermission();
+    if(perm!=="granted"){ paint(); return "denied"; }
+    const reg=await navigator.serviceWorker.ready;
+    const s=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(VAPID)});
+    const r=await api("POST","/api/subscribe",s);
+    if(!r.ok) throw new Error(r.status);
+    sub=s; paint();
+    api("POST","/api/push-test",s,{delay:2}).catch(()=>{});
+    return "on";
+  }
   btn.onclick=()=>{ paint(); dlg.showModal(); };
   document.getElementById("notifyClose").onclick=()=>dlg.close();
   dlg.addEventListener("click",e=>{ if(e.target===dlg) dlg.close(); });
   go.onclick=async()=>{
     go.disabled=true;
-    try{
-      const perm=await Notification.requestPermission();
-      if(perm!=="granted"){ msg.textContent="通知が許可されていません。設定アプリの「通知」から許可できます。"; go.disabled=false; return; }
-      const reg=await navigator.serviceWorker.ready;
-      const s=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(VAPID)});
-      const r=await api("POST","/api/subscribe",s);
-      if(!r.ok) throw new Error(r.status);
-      sub=s; paint(); msg.textContent="登録しました。今週の見通しをさっそく1通送ります。";
-      api("POST","/api/push-test",s,{delay:2}).catch(()=>{});
-    }catch(e){ msg.textContent="うまくいきませんでした："+(e.message||e); go.disabled=false; }
+    try{ if(await enable()==="on") msg.textContent="オンにしました。今週の見通しをさっそく1通送ります。"; }
+    catch(e){ msg.textContent="うまくいきませんでした："+(e.message||e); go.disabled=false; }
   };
   stop.onclick=async()=>{
     stop.disabled=true;
@@ -1038,6 +1063,7 @@ if(STANDALONE){
   };
   // 「いい」の定義を変えたら、通知の点数にも反映する
   document.getElementById("settings").addEventListener("close",()=>{ if(sub) api("POST","/api/subscribe",sub).catch(()=>{}); });
+  return {ready,enable,state,isAndroid};
 })();
 computeTideRange(); renderAll(); init();
 </script>
