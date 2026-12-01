@@ -1,0 +1,4 @@
+{
+  "crons": [{ "path": "/api/daily", "schedule": "0 21 * * *" }],
+  "functions": { "api/*.js": { "includeFiles": "score.js" } }
+}

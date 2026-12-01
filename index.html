@@ -68,10 +68,12 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
 .standalone .app{padding-top:30px}
 
 /* ヘッダー */
-.topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;min-height:48px}
+.topbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;min-height:48px}
 .topbar .logo{justify-self:start}
 .topbar .place{justify-self:center}
-.topbar .iconbtn{justify-self:end}
+.topbar .hbtns{justify-self:end;display:flex;gap:8px}
+#openNotify[aria-pressed="true"] .bellbody{fill:currentColor}
+@media (max-width:359px){.topbar .hbtns{gap:6px}.topbar .hbtns .iconbtn{width:38px;height:38px}}
 @media (max-width:359px){.logo img{height:24px}}
 .logo{margin:0;line-height:0}
 .logo img{display:block;height:28px;width:auto}
@@ -261,6 +263,7 @@ dialog.sheet::backdrop{background:rgba(4,18,26,.45)}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 .ntest p{margin:0 0 14px;color:var(--muted);font-size:14px}
 .ntest .a2btn{margin-top:4px}
+.ntest .nstop{display:block;width:100%;margin-top:10px;border:0;background:none;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -268,7 +271,10 @@ dialog.sheet::backdrop{background:rgba(4,18,26,.45)}
   <header class="topbar">
     <h1 class="logo"><img src="logo.png?v=4" alt="いつ海いく？" width="94" height="28"></h1>
     <button class="place" id="placeBtn" type="button" aria-haspopup="dialog"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="placeName">峰ヶ原</span><svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-    <button class="iconbtn" id="openSettings" type="button" aria-label="「いい」の定義を調整" title="「いい」の定義を調整"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2" fill="var(--panel)"/><circle cx="15" cy="12" r="2.2" fill="var(--panel)"/><circle cx="7" cy="17" r="2.2" fill="var(--panel)"/></svg><span class="dot" id="modDot" hidden></span></button>
+    <div class="hbtns">
+      <button class="iconbtn" id="openNotify" type="button" aria-label="毎朝の通知" title="毎朝の通知"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bellbody" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
+      <button class="iconbtn" id="openSettings" type="button" aria-label="「いい」の定義を調整" title="「いい」の定義を調整"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2" fill="var(--panel)"/><circle cx="15" cy="12" r="2.2" fill="var(--panel)"/><circle cx="7" cy="17" r="2.2" fill="var(--panel)"/></svg><span class="dot" id="modDot" hidden></span></button>
+    </div>
   </header>
 
   <section class="hero">
@@ -331,14 +337,15 @@ dialog.sheet::backdrop{background:rgba(4,18,26,.45)}
 
 <div class="ptr" id="ptr" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></div>
 
-<dialog class="sheet ntest" id="ntest" aria-labelledby="ntestTitle">
+<dialog class="sheet ntest" id="notify" aria-labelledby="notifyTitle">
   <div class="sheet-head">
-    <h2 id="ntestTitle">通知のテスト</h2>
-    <button class="iconbtn" id="ntestClose" type="button" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+    <h2 id="notifyTitle">毎朝の通知</h2>
+    <button class="iconbtn" id="notifyClose" type="button" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
   </div>
   <div class="sheet-body">
-    <p id="ntestMsg">ボタンを押したら、アプリを閉じて10秒待ってください。</p>
-    <button class="a2btn" id="ntestGo" type="button">テスト通知を送る</button>
+    <p id="notifyMsg"></p>
+    <button class="a2btn" id="notifyGo" type="button"></button>
+    <button class="btn nstop" id="notifyStop" type="button" hidden>止める</button>
   </div>
 </dialog>
 
@@ -373,175 +380,10 @@ dialog.sheet::backdrop{background:rgba(4,18,26,.45)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="score.js?v=1"></script>
 <script>
 const SNAPSHOT = {"fetched":"11/3 14:50","times":["2026-11-03T00:00","2026-11-03T01:00","2026-11-03T02:00","2026-11-03T03:00","2026-11-03T04:00","2026-11-03T05:00","2026-11-03T06:00","2026-11-03T07:00","2026-11-03T08:00","2026-11-03T09:00","2026-11-03T10:00","2026-11-03T11:00","2026-11-03T12:00","2026-11-03T13:00","2026-11-03T14:00","2026-11-03T15:00","2026-11-03T16:00","2026-11-03T17:00","2026-11-03T18:00","2026-11-03T19:00","2026-11-03T20:00","2026-11-03T21:00","2026-11-03T22:00","2026-11-03T23:00","2026-11-04T00:00","2026-11-04T01:00","2026-11-04T02:00","2026-11-04T03:00","2026-11-04T04:00","2026-11-04T05:00","2026-11-04T06:00","2026-11-04T07:00","2026-11-04T08:00","2026-11-04T09:00","2026-11-04T10:00","2026-11-04T11:00","2026-11-04T12:00","2026-11-04T13:00","2026-11-04T14:00","2026-11-04T15:00","2026-11-04T16:00","2026-11-04T17:00","2026-11-04T18:00","2026-11-04T19:00","2026-11-04T20:00","2026-11-04T21:00","2026-11-04T22:00","2026-11-04T23:00","2026-11-05T00:00","2026-11-05T01:00","2026-11-05T02:00","2026-11-05T03:00","2026-11-05T04:00","2026-11-05T05:00","2026-11-05T06:00","2026-11-05T07:00","2026-11-05T08:00","2026-11-05T09:00","2026-11-05T10:00","2026-11-05T11:00","2026-11-05T12:00","2026-11-05T13:00","2026-11-05T14:00","2026-11-05T15:00","2026-11-05T16:00","2026-11-05T17:00","2026-11-05T18:00","2026-11-05T19:00","2026-11-05T20:00","2026-11-05T21:00","2026-11-05T22:00","2026-11-05T23:00","2026-11-06T00:00","2026-11-06T01:00","2026-11-06T02:00","2026-11-06T03:00","2026-11-06T04:00","2026-11-06T05:00","2026-11-06T06:00","2026-11-06T07:00","2026-11-06T08:00","2026-11-06T09:00","2026-11-06T10:00","2026-11-06T11:00","2026-11-06T12:00","2026-11-06T13:00","2026-11-06T14:00","2026-11-06T15:00","2026-11-06T16:00","2026-11-06T17:00","2026-11-06T18:00","2026-11-06T19:00","2026-11-06T20:00","2026-11-06T21:00","2026-11-06T22:00","2026-11-06T23:00","2026-11-07T00:00","2026-11-07T01:00","2026-11-07T02:00","2026-11-07T03:00","2026-11-07T04:00","2026-11-07T05:00","2026-11-07T06:00","2026-11-07T07:00","2026-11-07T08:00","2026-11-07T09:00","2026-11-07T10:00","2026-11-07T11:00","2026-11-07T12:00","2026-11-07T13:00","2026-11-07T14:00","2026-11-07T15:00","2026-11-07T16:00","2026-11-07T17:00","2026-11-07T18:00","2026-11-07T19:00","2026-11-07T20:00","2026-11-07T21:00","2026-11-07T22:00","2026-11-07T23:00","2026-11-08T00:00","2026-11-08T01:00","2026-11-08T02:00","2026-11-08T03:00","2026-11-08T04:00","2026-11-08T05:00","2026-11-08T06:00","2026-11-08T07:00","2026-11-08T08:00","2026-11-08T09:00","2026-11-08T10:00","2026-11-08T11:00","2026-11-08T12:00","2026-11-08T13:00","2026-11-08T14:00","2026-11-08T15:00","2026-11-08T16:00","2026-11-08T17:00","2026-11-08T18:00","2026-11-08T19:00","2026-11-08T20:00","2026-11-08T21:00","2026-11-08T22:00","2026-11-08T23:00","2026-11-09T00:00","2026-11-09T01:00","2026-11-09T02:00","2026-11-09T03:00","2026-11-09T04:00","2026-11-09T05:00","2026-11-09T06:00","2026-11-09T07:00","2026-11-09T08:00","2026-11-09T09:00","2026-11-09T10:00","2026-11-09T11:00","2026-11-09T12:00","2026-11-09T13:00","2026-11-09T14:00","2026-11-09T15:00","2026-11-09T16:00","2026-11-09T17:00","2026-11-09T18:00","2026-11-09T19:00","2026-11-09T20:00","2026-11-09T21:00","2026-11-09T22:00","2026-11-09T23:00"],"points":{"minegahara":{"wh":[1.12,1.1,1.08,1.06,1.04,1.0,0.98,0.94,0.92,0.88,0.84,0.82,0.78,0.76,0.74,0.72,0.72,0.7,0.7,0.7,0.68,0.68,0.68,0.7,0.7,0.68,0.68,0.66,0.66,0.68,0.68,0.68,0.7,0.7,0.7,0.72,0.72,0.74,0.76,0.78,0.8,0.82,0.84,0.86,0.88,0.9,0.96,1.02,1.08,1.16,1.24,1.32,1.4,1.5,1.58,1.6,1.6,1.62,1.6,1.6,1.58,1.54,1.48,1.44,1.4,1.34,1.3,1.28,1.28,1.26,1.26,1.26,1.26,1.28,1.28,1.3,1.34,1.36,1.4,1.42,1.44,1.46,1.46,1.44,1.44,1.4,1.34,1.3,1.24,1.2,1.14,1.08,1.04,0.98,0.94,0.92,0.88,0.86,0.82,0.8,0.78,0.76,0.74,0.74,0.72,0.72,0.7,0.66,0.64,0.62,0.6,0.58,0.58,0.58,0.58,0.58,0.58,0.58,0.56,0.54,0.52,0.5,0.48,0.46,0.46,0.46,0.46,0.44,0.44,0.42,0.4,0.38,0.36,0.34,0.34,0.32,0.32,0.3,0.3,0.32,0.34,0.36,0.38,0.4,0.42,0.44,0.46,0.48,0.48,0.48,0.48,0.48,0.46,0.46,0.44,0.4,0.38,0.36,0.34,0.32,0.32,0.32,0.32,0.34,0.34,0.36,0.38,0.42],"sh":[0.84,0.82,0.82,0.8,0.78,0.74,0.72,0.7,0.7,0.68,0.68,0.66,0.66,0.66,0.64,0.64,0.64,0.66,0.66,0.66,0.66,0.66,0.66,0.66,0.66,0.66,0.64,0.64,0.62,0.6,0.58,0.58,0.58,0.58,0.58,0.58,0.58,0.56,0.54,0.52,0.52,0.5,0.5,0.54,0.58,0.62,0.74,0.86,0.98,1.06,1.14,1.22,1.32,1.4,1.5,1.52,1.52,1.54,1.52,1.52,1.5,1.46,1.44,1.4,1.34,1.26,1.2,1.16,1.1,1.06,1.04,1.04,1.02,1.02,1.04,1.04,1.16,1.28,1.4,1.42,1.44,1.46,1.44,1.4,1.38,1.32,1.24,1.18,1.12,1.04,0.98,0.94,0.88,0.84,0.8,0.74,0.7,0.62,0.56,0.48,0.5,0.52,0.54,0.54,0.54,0.54,0.54,0.52,0.52,0.5,0.5,0.48,0.48,0.46,0.46,0.46,0.44,0.44,0.42,0.42,0.4,0.36,0.32,0.28,0.28,0.26,0.26,0.26,0.28,0.28,0.28,0.28,0.28,0.28,0.28,0.28,0.28,0.3,0.3,0.3,0.3,0.3,0.3,0.28,0.28,0.28,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.24,0.24,0.24,0.24,0.24,0.24,0.26,0.26,0.28,0.3],"sd":[172,172,173,173,173,173,173,168,163,158,158,158,158,158,157,157,157,157,157,158,158,159,159,159,159,159,159,159,158,157,156,156,157,157,156,155,154,155,155,156,154,152,150,154,157,161,157,152,148,149,149,150,150,151,151,152,152,153,153,153,153,153,154,154,152,150,148,152,156,160,159,157,156,159,163,166,165,164,163,163,162,162,161,160,159,158,157,156,155,154,153,160,167,174,174,175,175,167,160,152,160,168,176,185,194,203,202,201,200,200,199,199,199,199,199,199,198,198,198,199,199,198,198,197,177,158,138,138,138,138,138,138,138,138,137,137,137,136,136,136,136,136,136,135,135,135,135,135,135,134,134,134,134,134,134,133,133,133,132,132,132,132,132,132,131,131,131,131],"sp":[8.85,8.8,8.8,8.75,8.65,8.55,8.55,8.75,9.05,9.25,9.2,9.1,9.0,9.0,9.1,9.1,9.0,8.9,8.75,8.65,8.55,8.5,8.45,8.45,8.45,8.45,8.4,8.4,8.35,8.3,8.25,8.2,8.15,8.1,7.9,7.7,7.7,8.15,8.8,9.25,9.25,9.05,8.75,8.4,8.0,7.65,7.5,7.4,7.4,7.5,7.7,7.85,7.9,7.95,7.95,7.95,7.95,8.0,8.05,8.15,8.2,8.25,8.3,8.3,8.25,8.2,8.15,8.2,8.25,8.25,8.15,8.05,8.0,8.05,8.2,8.4,8.75,9.15,9.45,9.6,9.6,9.6,9.6,9.55,9.5,9.35,9.2,9.05,8.95,8.85,8.65,8.15,7.55,7.1,6.9,6.8,6.75,6.75,6.8,6.7,6.35,5.85,5.55,5.6,5.8,5.9,5.7,5.4,5.2,5.2,5.3,5.4,5.4,5.4,5.35,5.35,5.3,5.3,5.3,5.25,5.2,4.9,4.6,4.8,5.95,7.65,8.85,9.15,8.95,8.8,8.75,8.75,8.7,8.7,8.65,8.65,8.65,8.6,8.55,8.45,8.35,8.3,8.3,8.35,8.35,8.3,8.2,8.1,8.05,8.0,7.95,7.9,7.9,7.85,7.8,7.75,7.7,7.6,7.55,7.45,7.4,7.4,7.3,7.1,6.85,6.7,6.65,6.7],"ww":[0.0,0.0,0.0,0.0,0.02,0.02,0.04,0.08,0.1,0.14,0.12,0.1,0.08,0.06,0.06,0.04,0.04,0.06,0.06,0.06,0.04,0.04,0.08,0.1,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.28,0.3,0.3,0.32,0.32,0.32,0.3,0.3,0.3,0.32,0.32,0.34,0.36,0.38,0.4,0.4,0.42,0.44,0.46,0.48,0.46,0.44,0.42,0.44,0.46,0.48,0.48,0.46,0.46,0.36,0.24,0.14,0.1,0.08,0.04,0.04,0.02,0.02,0.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.02,0.02,0.04,0.04,0.08,0.14,0.18,0.16,0.16,0.14,0.1,0.08,0.04,0.08,0.14,0.18,0.2,0.24,0.26,0.26,0.24,0.24,0.24,0.22,0.22,0.24,0.28,0.3,0.3,0.28,0.28,0.22,0.16,0.1,0.06,0.04,0.0,0.02,0.02,0.04,0.08,0.14,0.18,0.22,0.26,0.3,0.32,0.36,0.38,0.38,0.38,0.38,0.38,0.38,0.38,0.34,0.3,0.26,0.24,0.2,0.18,0.18,0.16,0.16,0.18,0.18,0.2,0.24,0.26],"tide":[0.33,0.2,0.06,-0.06,-0.14,-0.17,-0.14,-0.04,0.09,0.25,0.4,0.52,0.59,0.6,0.56,0.49,0.39,0.31,0.26,0.25,0.28,0.33,0.39,0.42,0.41,0.36,0.26,0.13,-0.01,-0.11,-0.17,-0.14,-0.05,0.1,0.28,0.44,0.57,0.62,0.6,0.51,0.38,0.23,0.11,0.05,0.07,0.14,0.26,0.39,0.49,0.54,0.52,0.44,0.32,0.17,0.06,0.01,0.05,0.17,0.34,0.54,0.72,0.82,0.84,0.76,0.61,0.42,0.23,0.1,0.06,0.11,0.23,0.41,0.59,0.73,0.8,0.77,0.66,0.5,0.33,0.2,0.15,0.19,0.32,0.5,0.69,0.83,0.88,0.83,0.68,0.45,0.2,0.0,-0.12,-0.13,-0.04,0.14,0.37,0.58,0.73,0.78,0.71,0.56,0.37,0.19,0.08,0.05,0.13,0.27,0.46,0.63,0.73,0.72,0.59,0.36,0.08,-0.18,-0.38,-0.46,-0.41,-0.25,0.0,0.27,0.51,0.66,0.69,0.6,0.44,0.26,0.11,0.04,0.07,0.19,0.37,0.56,0.71,0.76,0.67,0.47,0.19,-0.12,-0.37,-0.52,-0.54,-0.43,-0.2,0.08,0.37,0.6,0.72,0.7,0.59,0.41,0.24,0.12,0.1,0.17,0.31,0.49,0.66,0.76,0.73,0.57,0.3,-0.01,-0.31,-0.53,-0.63,-0.58],"sst":[22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,23.0,23.0,23.0,23.0,23.0,23.0,23.0,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.9,22.9,22.9,23.0,23.0,23.1,23.2,23.2,23.2,23.1,23.1,23.1,23.0,23.0,23.0,22.9,22.9,22.9,22.9,22.9,22.9,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.7,22.7,22.7,22.7,22.7,22.7,22.6,22.6,22.6,22.6,22.6,22.6,22.6,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.4,22.4,22.4,22.4,22.4,22.4,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3],"ws":[2.67,2.9,2.98,3.07,3.27,4.0,3.99,3.79,4.2,3.85,4.18,3.85,3.58,3.38,3.22,2.98,2.55,2.39,2.55,2.64,3.22,3.68,4.14,4.3,4.54,4.71,4.88,4.68,4.66,4.66,4.51,4.59,4.88,4.73,4.68,4.65,4.25,4.03,3.89,3.76,3.58,3.45,3.67,3.67,4.06,4.75,4.95,5.65,5.87,5.82,7.2,7.0,7.1,6.7,7.13,6.94,7.57,7.12,6.52,6.8,5.62,4.85,4.37,4.22,3.9,3.09,2.83,2.06,1.14,1.55,1.7,1.75,2.9,3.54,5.48,6.22,6.17,3.4,3.22,4.33,4.55,3.86,2.69,0.63,1.84,2.24,1.81,1.44,0.95,0.25,0.5,1.07,2.17,2.21,2.61,2.92,3.09,3.07,2.97,2.88,2.86,2.89,2.93,2.93,2.91,2.92,3.02,3.13,3.21,3.16,3.03,3.05,3.33,3.79,4.12,4.21,4.25,4.32,4.28,4.17,4.07,3.96,3.85,3.78,3.82,3.86,3.89,3.85,3.86,3.73,3.56,3.3,2.98,2.44,1.87,1.48,1.27,1.21,1.42,2.02,2.76,3.22,2.97,2.55,2.61,3.16,3.95,4.5,5.28,5.32,5.35,5.35,5.25,5.1,4.81,4.37,3.89,3.48,3.09,2.87,2.72,2.65,2.62,2.7,2.84,3.04,3.32,3.69],"wd":[13,358,14,19,23,13,22,12,12,9,21,25,23,34,36,40,42,33,26,25,30,22,8,1,8,12,15,16,15,15,13,11,11,13,16,19,27,30,29,25,23,22,17,11,10,15,8,13,9,5,359,358,1,1,15,15,8,11,356,358,5,352,11,14,23,29,42,61,52,345,315,246,224,223,218,226,230,268,7,19,19,17,15,342,229,208,191,196,198,270,354,11,8,4,5,7,9,12,17,20,25,28,30,27,24,22,24,29,31,31,31,30,26,23,23,28,37,43,45,44,44,44,46,47,47,48,47,44,41,39,38,39,41,46,56,66,64,52,42,44,46,44,36,20,5,5,9,12,27,28,28,30,31,33,35,39,44,50,56,59,58,54,48,40,34,27,21,16],"wg":[4.7,3.0,1.9,2.2,6.6,6.2,6.6,7.0,7.3,7.8,7.9,7.7,7.5,7.5,7.3,6.7,6.1,4.6,4.1,3.6,2.9,4.6,5.9,6.5,6.8,8.1,9.0,9.1,9.2,9.1,9.1,9.8,9.8,9.5,9.3,10.1,10.6,10.3,10.2,10.1,9.8,9.7,9.0,10.2,11.1,10.8,11.2,11.7,12.7,13.0,12.6,12.4,11.5,12.8,12.8,13.1,13.2,12.6,12.4,10.4,12.4,12.0,10.3,7.0,6.0,4.0,2.5,2.9,5.5,5.1,5.5,6.1,6.1,4.9,3.7,2.4,0.5,0.6,3.1,4.5,4.9,4.8,4.6,3.7,4.3,4.4,4.2,4.1,3.7,2.2,0.8,1.8,3.9,4.7,5.5,5.9,6.3,6.5,6.5,6.6,7.0,7.5,7.8,7.7,7.4,7.3,7.6,8.1,8.4,8.4,8.3,8.3,8.4,8.6,8.8,8.9,9.0,9.1,9.2,9.3,9.3,9.1,8.7,8.4,8.2,8.0,8.0,8.3,8.8,9.1,9.1,8.9,8.7,8.5,8.3,7.7,6.4,4.7,3.8,4.3,5.6,6.6,6.9,6.9,7.1,7.8,8.8,9.5,11.2,11.4,11.5,11.6,11.6,11.7,11.8,11.9,12.1,12.1,12.0,11.7,11.1,10.1,9.0,7.9,7.1,6.7,6.9,7.5],"pr":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.4,3.1,2.8,4.5,14.5,2.8,2.2,7.5,12.1,9.7,7.5,2.6,0.8,0.9,0.2,0.1,0.0,0.1,0.4,1.5,3.0,1.0,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.7,0.7],"tt":[14.6,14.7,14.5,14.5,14.6,14.9,14.3,14.2,15.1,16.4,17.7,18.5,19.2,19.6,19.7,19.6,19.4,18.7,18.2,17.6,17.1,16.4,16.0,15.5,14.8,14.4,14.3,14.0,13.8,13.6,13.3,13.2,13.7,14.5,15.2,15.8,16.1,16.3,16.5,16.5,16.6,16.6,16.4,16.1,16.0,16.0,16.0,15.9,14.5,13.8,13.4,13.5,13.5,14.0,14.3,14.3,14.3,14.3,14.5,14.8,15.2,15.4,15.7,16.1,16.1,15.9,15.8,15.8,15.9,15.8,15.8,16.6,18.3,20.1,22.0,22.1,22.0,21.4,16.8,17.4,18.6,19.9,21.5,22.4,22.6,22.1,22.4,22.3,21.1,19.2,18.4,17.5,17.3,17.0,16.8,16.7,16.6,16.5,16.2,15.8,14.7,13.5,12.8,13.3,14.4,15.4,16.2,16.9,17.4,17.6,17.5,17.1,16.2,14.9,13.7,12.7,11.8,11.1,10.6,10.2,9.9,9.7,9.5,9.4,9.1,8.7,8.7,9.3,10.2,11.1,12.1,13.2,14.0,14.4,14.5,14.4,14.1,13.6,13.1,13.0,12.9,12.7,12.2,11.6,11.0,10.5,10.1,9.9,9.8,9.8,9.9,10.0,10.2,10.4,10.7,11.1,11.5,11.9,12.3,12.4,12.4,12.3,12.2,11.9,11.6,11.2,10.7,10.1],"wc":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,2,2,3,3,3,3,3,3,3,3,3,3,3,3,2,61,63,63,63,65,63,61,63,65,65,63,63,53,53,51,51,2,51,51,61,63,55,53,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,3,2,2,1,1,0,0,0,1,0,0,0,0,0,1,1,2,2,2,2,1,1,1,1,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,53,53],"pp":[0,0,0,0,0,0,0,1,2,2,2,1,0,0,0,0,0,0,2,7,13,16,13,7,2,1,1,2,3,5,6,7,8,10,15,22,27,30,31,31,29,26,27,35,46,57,66,73,80,86,92,94,91,86,82,83,85,86,84,79,75,70,65,61,58,55,51,45,39,31,22,11,4,1,2,2,2,2,2,2,2,2,1,1,0,0,0,0,0,0,0,1,1,2,2,3,4,7,12,14,13,9,6,4,1,0,0,0,0,1,3,4,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,4,9,16,22,27,32,37,42,46,47,42,35,28,24,22,20,18,16,14,12,11,10,10,10,11,12,13,14,15,16],"sunrise":["2026-11-03T06:04","2026-11-04T06:05","2026-11-05T06:06","2026-11-06T06:07","2026-11-07T06:08","2026-11-08T06:09","2026-11-09T06:10"],"sunset":["2026-11-03T16:45","2026-11-04T16:44","2026-11-05T16:44","2026-11-06T16:43","2026-11-07T16:42","2026-11-08T16:41","2026-11-09T16:40"],"grid":[35.291664,139.54167]}}};
 let DATA = SNAPSHOT;
-const COORDS = {minegahara:[35.303,139.508]};
-const NAMES = {minegahara:"峰ヶ原"};
-const DEFAULTS = {
-  minegahara:{facing:195,sizeMin:.8,sizeMax:2.0,tide:.5,onTol:2.5,eastLimit:125,wTide:.7,wWind:1,wSize:1.1,wDir:.7,wPer:.6,wWx:.6,
-    note:"七里ヶ浜のリーフ混じりのポイント。サイズがある日に良くなり、潮の影響はビーチより小さめという想定。"}
-};
-const PKEYS = Object.keys(NAMES);
-let P = loadParams();
-let state = {point:"minegahara", sel:null};
-
-function loadParams(){
-  const base = JSON.parse(JSON.stringify(DEFAULTS));
-  try{ const s = JSON.parse(localStorage.getItem("shiodoki-params-v2")||"null"); if(s) for(const k of PKEYS) Object.assign(base[k], s[k]||{}); }catch(e){}
-  return base;
-}
-function saveParams(){ try{ localStorage.setItem("shiodoki-params-v2", JSON.stringify(P)); }catch(e){} }
-
-const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-const DIR16=["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
-const dir16=d=>DIR16[Math.round(((d%360)+360)%360/22.5)%16];
-const angDiff=(a,b)=>{let d=Math.abs(((a-b)%360+360)%360);return d>180?360-d:d};
-function sizeLabel(h){
-  if(h<.3) return "膝下"; if(h<.45) return "膝"; if(h<.6) return "腿"; if(h<.8) return "腰"; if(h<.95) return "腹";
-  if(h<1.2) return "胸"; if(h<1.4) return "肩"; if(h<1.8) return "頭"; if(h<2.3) return "頭オーバー"; return "ダブル級";
-}
-function swellLabel(d){ if(d<115) return "東"; if(d<145) return "南東"; if(d<205) return "南"; if(d<240) return "南西"; return "西"; }
-const DAYS = ["日","月","火","水","木","金","土"];
-function wxKind(c){
-  if(c<=1) return "sun"; if(c===2) return "partly"; if(c===3) return "cloud"; if(c===45||c===48) return "fog";
-  if(c>=51&&c<=57) return "drizzle"; if(c===65||c===67||c===82) return "heavy"; if((c>=61&&c<=67)||(c>=80&&c<=82)) return "rain";
-  if((c>=71&&c<=77)||c===85||c===86) return "snow"; if(c>=95) return "thunder"; return "cloud";
-}
-const WXLABEL={0:"快晴",1:"晴れ",2:"晴れ時々曇り",3:"曇り",45:"霧",48:"霧",51:"弱い霧雨",53:"霧雨",55:"強い霧雨",56:"霧雨",57:"霧雨",61:"小雨",63:"雨",65:"強い雨",66:"冷たい雨",67:"冷たい強い雨",71:"小雪",73:"雪",75:"大雪",77:"雪",80:"にわか雨",81:"にわか雨",82:"激しいにわか雨",85:"にわか雪",86:"にわか雪",95:"雷雨",96:"雷雨",99:"激しい雷雨"};
-const wxLabel=c=>WXLABEL[c]||"曇り";
-function wxIcon(kind,size=22){
-  const cloudHi='<path d="M7.6 15.5h9.6a3.6 3.6 0 0 0 .4-7.18A5.1 5.1 0 0 0 7.8 8.9a3.3 3.3 0 0 0-.2 6.6z" fill="var(--cloud)"/>';
-  const cloudHiDk='<path d="M7.6 15.5h9.6a3.6 3.6 0 0 0 .4-7.18A5.1 5.1 0 0 0 7.8 8.9a3.3 3.3 0 0 0-.2 6.6z" fill="var(--cloud-dk)"/>';
-  const rays=(cx,cy,r1,r2)=>[0,45,90,135,180,225,270,315].map(a=>{const t=a*Math.PI/180;return `<line x1="${(cx+r1*Math.cos(t)).toFixed(1)}" y1="${(cy+r1*Math.sin(t)).toFixed(1)}" x2="${(cx+r2*Math.cos(t)).toFixed(1)}" y2="${(cy+r2*Math.sin(t)).toFixed(1)}"/>`}).join("");
-  const drops=(n,len)=>{let o="";const xs=n===2?[10,15]:n===3?[8.5,12.5,16.5]:[7.5,10.8,14.1,17.4];for(const x of xs)o+=`<line x1="${x}" y1="17.5" x2="${x-1.2}" y2="${17.5+len}"/>`;return `<g stroke="var(--rain)" stroke-width="1.8" stroke-linecap="round">${o}</g>`;};
-  const g={
-    sun:`<circle cx="12" cy="12" r="4.4" fill="var(--sun)"/><g stroke="var(--sun)" stroke-width="1.8" stroke-linecap="round">${rays(12,12,6.8,9.2)}</g>`,
-    partly:`<circle cx="9" cy="8.5" r="3.4" fill="var(--sun)"/><g stroke="var(--sun)" stroke-width="1.6" stroke-linecap="round">${rays(9,8.5,5.2,6.9)}</g><path d="M9.6 19h8a3.2 3.2 0 0 0 .35-6.38A4.5 4.5 0 0 0 9.8 13.1a2.95 2.95 0 0 0-.2 5.9z" fill="var(--cloud)"/>`,
-    cloud:`<path d="M7 18.5h10.5a4 4 0 0 0 .45-7.98A5.6 5.6 0 0 0 7.2 11.1a3.7 3.7 0 0 0-.2 7.4z" fill="var(--cloud)"/>`,
-    fog:`<g stroke="var(--cloud-dk)" stroke-width="2" stroke-linecap="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="16" x2="20" y2="16"/></g>`,
-    drizzle:cloudHi+drops(2,2.2),
-    rain:cloudHi+drops(3,3.6),
-    heavy:cloudHiDk+drops(4,4.6),
-    snow:cloudHi+'<g fill="var(--rain)"><circle cx="9" cy="19" r="1.2"/><circle cx="13" cy="20.5" r="1.2"/><circle cx="16.5" cy="18.8" r="1.2"/></g>',
-    thunder:cloudHiDk+'<path d="M12.6 15.2 9.4 19.6h2.8l-1.3 3.4 4.2-5.2h-2.8l1.4-2.6z" fill="var(--bolt)"/>'
-  };
-  return `<svg class="wxi" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto;vertical-align:middle">${g[kind]||g.cloud}</svg>`;
-}
-function dayWx(k,day){
-  const d=DATA.points[k]; const cnt={}; let tmax=-99, hasThunder=false;
-  for(let h=0;h<24;h++){ const i=day*24+h; if(!isDaylight(k,i)) continue; const kd=wxKind(d.wc[i]); if(kd==="thunder") hasThunder=true; cnt[kd]=(cnt[kd]||0)+1; tmax=Math.max(tmax,d.tt[i]); }
-  let best="cloud",bn=-1; for(const x in cnt) if(cnt[x]>bn){bn=cnt[x];best=x;}
-  return {kind:hasThunder?"thunder":best, tmax};
-}
-function dayInfo(i){ const t=DATA.times[i]; const dt=new Date(t+":00+09:00"); return {md:`${+t.slice(5,7)}/${+t.slice(8,10)}`, dow:DAYS[dt.getUTCDay()===undefined?0:new Date(t.slice(0,10)+"T12:00:00+09:00").getUTCDay()], hour:+t.slice(11,13)}; }
-
-const tideRange = {};
-function computeTideRange(){ for(const k of PKEYS){ const a=DATA.points[k].tide; tideRange[k]=[Math.min(...a),Math.max(...a)]; } }
-async function loadLive(){
-  const get=async u=>{ const r=await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); };
-  const res=await Promise.all(PKEYS.map(async k=>{
-    const [la,lo]=COORDS[k];
-    const [m,w]=await Promise.all([
-      get(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=wave_height,swell_wave_height,swell_wave_direction,swell_wave_period,wind_wave_height,sea_level_height_msl,sea_surface_temperature&timezone=Asia/Tokyo&forecast_days=7`),
-      get(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,temperature_2m,weather_code,precipitation_probability&daily=sunrise,sunset&wind_speed_unit=ms&timezone=Asia/Tokyo&forecast_days=7`)
-    ]);
-    const a=m.hourly,b=w.hourly;
-    if(a.time.length!==b.time.length) throw new Error("time mismatch");
-    return [k,{wh:a.wave_height,sh:a.swell_wave_height,sd:a.swell_wave_direction,sp:a.swell_wave_period,ww:a.wind_wave_height,tide:a.sea_level_height_msl,sst:a.sea_surface_temperature,ws:b.wind_speed_10m,wd:b.wind_direction_10m,wg:b.wind_gusts_10m,pr:b.precipitation,tt:b.temperature_2m,wc:b.weather_code,pp:b.precipitation_probability,sunrise:w.daily.sunrise,sunset:w.daily.sunset,grid:[m.latitude,m.longitude]},a.time];
-  }));
-  const pts={}; for(const [k,v] of res) pts[k]=v;
-  for(const k of PKEYS) for(const f of ["wh","sd","sp","ww","tide","ws","wd","wg","pr","tt","wc"]) if(pts[k][f].some(x=>x==null)) throw new Error("missing "+f);
-  const now=new Date(); const hhmm=now.toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
-  return {fetched:hhmm,live:true,times:res[0][2],points:pts};
-}
-
-function isDaylight(k,i){
-  const pt=DATA.points[k], day=Math.floor(i/24), h=i%24;
-  const sr=pt.sunrise[day], ss=pt.sunset[day];
-  const srh=+sr.slice(11,13)+ +sr.slice(14,16)/60, ssh=+ss.slice(11,13)+ +ss.slice(14,16)/60;
-  return h+1>srh+0.25 && h<ssh-0.25;
-}
-
-function evalHour(k,i){
-  const p=P[k], d=DATA.points[k];
-  const h=d.wh[i], sd=d.sd[i], sp=d.sp[i], ws=d.ws[i], wd=d.wd[i], lvl=d.tide[i];
-  const [tmin,tmax]=tideRange[k];
-  const tn=(lvl-tmin)/(tmax-tmin);
-  const prev=d.tide[Math.max(0,i-1)], next=d.tide[Math.min(d.tide.length-1,i+1)];
-  const dl=next-prev; const trend = dl>0.05?"上げ":dl<-0.05?"下げ":"潮止まり";
-  // 潮：引いているほど良い。下げ潮はわずかに加点
-  let fT = clamp(1 - p.tide*Math.pow(tn,1.1) + (trend==="下げ"?0.05:0), 0.05, 1);
-  // 風：オフショア成分と風速
-  const off = Math.cos(angDiff(wd,(p.facing+180)%360)*Math.PI/180);
-  let wtype, fW;
-  if(off>0.35){ wtype="オフショア"; fW = ws<=7?1:clamp(1-(ws-7)*0.12,0.35,1); }
-  else if(off<-0.35){ wtype="オンショア"; fW = ws<=p.onTol ? 0.85-0.3*(ws/p.onTol) : clamp(0.55-(ws-p.onTol)*0.13,0.06,1); }
-  else { wtype="サイド"; fW = ws<=3?0.85:clamp(0.85-(ws-3)*0.12,0.2,1); }
-  // サイズ：腰〜頭が1。小さい・大きいほど下がる
-  let fS;
-  if(h<p.sizeMin) fS = clamp((h-0.25)/(p.sizeMin-0.25),0.04,1);
-  else if(h>p.sizeMax) fS = clamp(1-(h-p.sizeMax)/0.8,0.05,1);
-  else fS = 1;
-  // うねりの向き：東うねりはダンパー
-  let fD;
-  if(sd<p.eastLimit) fD=0.35; else if(sd<p.eastLimit+25) fD=0.7; else if(sd<=230) fD=1; else fD=0.7;
-  // 周期：長いほどうねりにパワーとまとまりがある
-  const fP = clamp((sp-4)/4,0.2,1);
-  // 天気：晴れは減点なし。雨は降水量で段階的に下げ、雷は安全のため大きく下げる
-  const wc=d.wc[i], pr=d.pr[i], kind=wxKind(wc);
-  let fX = {sun:1,partly:.97,cloud:.92,fog:.85,drizzle:.85,rain:.75,heavy:.55,snow:.6,thunder:.05}[kind];
-  if(kind!=="thunder" && pr>0) fX = Math.min(fX, pr<0.5?.88:pr<1?.8:pr<3?.68:pr<8?.5:.35);
-  const f={tide:fT,wind:fW,size:fS,dir:fD,per:fP,wx:fX};
-  const w={tide:p.wTide,wind:p.wWind,size:p.wSize,dir:p.wDir,per:p.wPer,wx:p.wWx};
-  let num=0; for(const x in f){ num+=w[x]*Math.log(Math.max(f[x],0.02)); }
-  const score = Math.round(100*Math.exp(num));
-  return {score,f,w,raw:{h,sd,sp,ws,wd,wg:d.wg[i],lvl,tn,trend,wtype,ww:d.ww[i],sst:d.sst[i],pr,wc,kind,tt:d.tt[i],pp:d.pp[i]}};
-}
-function bucket(s){ return s>=85?5:s>=72?4:s>=60?3:s>=45?2:s>=30?1:0; }
-function verdict(s){ return s>=80?"入るべき":s>=65?"アリ":s>=45?"微妙":"見送り"; }
-function confidence(i){ const d=Math.floor(i/24); return d<=1?"予報の確度：高":d<=3?"予報の確度：中":"予報の確度：低"; }
-const FNAME={tide:"潮",wind:"風",size:"サイズ",dir:"うねりの向き",per:"周期",wx:"天気"};
-
-function reasonText(e){
-  const r=e.raw; const tdesc=r.tn<.33?"引き目":r.tn<.66?"中くらい":"満ち目";
-  const parts=[`${r.trend}・潮は${tdesc}`, `${dir16(r.wd)}の風 ${r.ws.toFixed(1)}m/s（${r.wtype}）`, `${swellLabel(r.sd)}うねり ${sizeLabel(r.h)}・${r.sp.toFixed(1)}秒`];
-  let weakest=null,wv=1; for(const x in e.f){ if(e.f[x]<wv){wv=e.f[x];weakest=x;} }
-  return {parts, weakest: wv<0.75?weakest:null};
-}
-
-function isPast(i){
-  const now=new Date(Date.now()+9*3600e3).toISOString().slice(0,13);
-  return DATA.times[i].slice(0,13) < now;
-}
-function bestWindows(){
-  const res=[];
-  for(const k of PKEYS){
-    for(let day=0; day<7; day++){
-      let best=-1,bi=-1; const sc={};
-      for(let h=0;h<24;h++){ const i=day*24+h; if(!isDaylight(k,i)||isPast(i)) continue; sc[i]=evalHour(k,i).score; if(sc[i]>best){best=sc[i];bi=i;} }
-      if(bi<0) continue;
-      let s=bi,e=bi; const th=Math.max(best-8,50);
-      while(sc[s-1]!==undefined && sc[s-1]>=th) s--;
-      while(sc[e+1]!==undefined && sc[e+1]>=th) e++;
-      res.push({k,day,s,e,peak:best,bi});
-    }
-  }
-  res.sort((a,b)=>b.peak-a.peak);
-  const out=[],used=new Set();
-  for(const r of res){ if(used.has(r.day)) continue; used.add(r.day); out.push(r); if(out.length===3) break; }
-  return out;
-}
-
-function windowWx(r){
-  const d=DATA.points[r.k]; let tmin=99,tmax=-99,prmax=0;
-  for(let i=r.s;i<=r.e;i++){ tmin=Math.min(tmin,d.tt[i]); tmax=Math.max(tmax,d.tt[i]); prmax=Math.max(prmax,d.pr[i]); }
-  const a=Math.round(tmin), b=Math.round(tmax);
-  const k1=wxKind(d.wc[r.s]), k2=wxKind(d.wc[r.e]);
-  const icons = k1===k2 ? wxIcon(k1,24) : `${wxIcon(k1,24)}<span class="conf">→</span>${wxIcon(k2,24)}`;
-  const label = k1===k2 ? wxLabel(d.wc[r.s]) : `${wxLabel(d.wc[r.s])}のち${wxLabel(d.wc[r.e])}`;
-  return `<span class="wx">${icons}${label}<span class="tmp">${a===b?a:`${a}〜${b}`}℃</span>${prmax>0?`<span class="conf">最大${prmax.toFixed(1)}mm/h</span>`:""}</span>`;
-}
 function pill(s){ const b=bucket(s); return `<span class="scorepill" style="background:var(--h${b});color:var(--h${b}-fg)">${s}</span>`; }
 
 function tideSvg(k,i){
@@ -1092,7 +934,11 @@ async function init(){
   document.getElementById("fetched").textContent = "最新の予報を取得中…";
   try{ DATA = await loadLive(); document.getElementById("fetched").textContent = `予報データ ${DATA.fetched} 取得`; }
   catch(e){ DATA = SNAPSHOT; document.getElementById("fetched").textContent = `最新の予報を取得できませんでした。${DATA.fetched} 時点のデータを表示中`; }
-  computeTideRange(); state.sel=null; renderAll();
+  computeTideRange();
+  const t=new URLSearchParams(location.search).get("t"), ti=t?DATA.times.indexOf(t):-1;
+  state.sel = ti>=0&&!isPast(ti)?ti:null;
+  if(t) history.replaceState(null,"",location.pathname);
+  renderAll();
 }
 
 // ホーム画面に追加の案内。環境ごとに出し分ける（確認用に ?a2hs=ios|ioschrome|line|android|off で強制できる）
@@ -1149,29 +995,53 @@ if(STANDALONE){
     else { ptr.style.transform=""; ptr.style.opacity=0; } });
 }
 
-// 通知のテスト（ロゴを5回続けてタップで開く）
+// 毎朝の通知（ヘッダーのベル）
 (()=>{
   const VAPID="BOCZUoWd-l7xMT7b8z28rLeYwyJmlnIz9hqmKkiav_72_zHk7EBjeve5c87-PqctIsWoowEpexypNgzb9shfxl4";
-  const dlg=document.getElementById("ntest"), msg=document.getElementById("ntestMsg"), go=document.getElementById("ntestGo");
-  let taps=[];
-  document.querySelector(".logo").addEventListener("click",()=>{ const n=Date.now(); taps=taps.filter(t=>n-t<2000).concat(n); if(taps.length>=5){ taps=[]; dlg.showModal(); } });
-  document.getElementById("ntestClose").onclick=()=>dlg.close();
+  const btn=document.getElementById("openNotify"), dlg=document.getElementById("notify"), msg=document.getElementById("notifyMsg"), go=document.getElementById("notifyGo"), stop=document.getElementById("notifyStop");
+  const supported="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+  const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const key=b=>{ const t=atob((b+"=".repeat((4-b.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(t,c=>c.charCodeAt(0)); };
+  const params=()=>{ const o={}; for(const k of PKEYS){ o[k]={}; for(const n in DEFAULTS[k]) if(typeof DEFAULTS[k][n]==="number"&&P[k][n]!==DEFAULTS[k][n]) o[k][n]=P[k][n]; } return o; };
+  const api=(m,path,sub,extra)=>fetch(path,{method:m,headers:{"Content-Type":"application/json"},body:JSON.stringify({subscription:sub,params:params(),...extra})});
+  const getSub=async()=>supported&&Notification.permission==="granted"?(await (await navigator.serviceWorker.ready).pushManager.getSubscription()):null;
+  let sub=null;
+  const paint=()=>{
+    btn.setAttribute("aria-pressed",String(!!sub)); stop.hidden=!sub; go.hidden=false; go.disabled=false;
+    if(sub){ msg.textContent="毎朝6時ごろ、今週いつ入るべきかが届きます。"; go.textContent="今の内容で試しに送る"; }
+    else if(!supported&&isIOS&&!STANDALONE){ msg.textContent="ホーム画面に追加すると、毎朝6時ごろ今週いつ入るべきかが届きます。"; go.hidden=true; }
+    else if(!supported){ msg.textContent="このブラウザは通知に対応していません。"; go.hidden=true; }
+    else { msg.textContent="毎朝6時ごろ、今週いつ入るべきかを届けます。"; go.textContent="受け取る"; }
+  };
+  getSub().then(s=>{ sub=s; paint(); if(s) api("POST","/api/subscribe",s).catch(()=>{}); }).catch(paint);
+  btn.onclick=()=>{ paint(); dlg.showModal(); };
+  document.getElementById("notifyClose").onclick=()=>dlg.close();
   dlg.addEventListener("click",e=>{ if(e.target===dlg) dlg.close(); });
-  const key=b=>{ const s=atob((b+"=".repeat((4-b.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(s,c=>c.charCodeAt(0)); };
   go.onclick=async()=>{
-    if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){ msg.textContent= STANDALONE?"この端末は通知に対応していません。":"ホーム画面のアイコンから開いて試してください。"; return; }
     go.disabled=true;
     try{
+      if(sub){
+        const r=await api("POST","/api/push-test",sub,{delay:3});
+        msg.textContent=r.ok?"送りました。数秒で届きます。":"送れませんでした（"+r.status+"）";
+        go.disabled=false; return;
+      }
       const perm=await Notification.requestPermission();
-      if(perm!=="granted"){ msg.textContent="通知が許可されていません。設定アプリ →「通知」から許可できます。"; go.disabled=false; return; }
+      if(perm!=="granted"){ msg.textContent="通知が許可されていません。設定アプリの「通知」から許可できます。"; go.disabled=false; return; }
       const reg=await navigator.serviceWorker.ready;
-      const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(VAPID)});
-      msg.textContent="送りました。アプリを閉じて10秒待ってください。";
-      const r=await fetch("/api/push-test",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subscription:sub,delay:10})});
-      if(!r.ok) msg.textContent="送れませんでした（"+r.status+"）";
-    }catch(e){ msg.textContent="うまくいきませんでした："+(e.message||e); }
-    go.disabled=false;
+      const s=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(VAPID)});
+      const r=await api("POST","/api/subscribe",s);
+      if(!r.ok) throw new Error(r.status);
+      sub=s; paint(); msg.textContent="登録しました。明日の朝から届きます。";
+    }catch(e){ msg.textContent="うまくいきませんでした："+(e.message||e); go.disabled=false; }
   };
+  stop.onclick=async()=>{
+    stop.disabled=true;
+    try{ await api("DELETE","/api/subscribe",sub); await sub.unsubscribe(); sub=null; paint(); msg.textContent="止めました。"; }
+    catch(e){ msg.textContent="うまくいきませんでした："+(e.message||e); }
+    stop.disabled=false;
+  };
+  // 「いい」の定義を変えたら、通知の点数にも反映する
+  document.getElementById("settings").addEventListener("close",()=>{ if(sub) api("POST","/api/subscribe",sub).catch(()=>{}); });
 })();
 computeTideRange(); renderAll(); init();
 </script>
