@@ -249,6 +249,15 @@ dialog.sheet::backdrop{background:rgba(4,18,26,.45)}
 }
 @keyframes sheetUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){dialog.sheet[open]{animation:none}.hr .col{transition:none}}
+
+/* 引っ張って更新（ホーム画面から開いたときだけ） */
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:60;width:38px;height:38px;margin-left:-19px;border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:0 4px 14px rgba(4,18,26,.18);display:grid;place-items:center;opacity:0;transform:translateY(-60px);pointer-events:none}
+.ptr.back{transition:transform .25s ease,opacity .25s ease}
+.ptr svg{transition:transform .15s}
+.ptr.spin svg{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
+.ntest p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.ntest .a2btn{margin-top:4px}
 </style>
 </head>
 <body>
@@ -316,6 +325,19 @@ dialog.sheet::backdrop{background:rgba(4,18,26,.45)}
   </div>
   <span class="a2arrow" id="a2hsArrow" aria-hidden="true"></span>
 </div>
+
+<div class="ptr" id="ptr" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></div>
+
+<dialog class="sheet ntest" id="ntest" aria-labelledby="ntestTitle">
+  <div class="sheet-head">
+    <h2 id="ntestTitle">通知のテスト</h2>
+    <button class="iconbtn" id="ntestClose" type="button" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+  </div>
+  <div class="sheet-body">
+    <p id="ntestMsg">ボタンを押したら、アプリを閉じて10秒待ってください。</p>
+    <button class="a2btn" id="ntestGo" type="button">テスト通知を送る</button>
+  </div>
+</dialog>
 
 <dialog class="sheet" id="places" aria-labelledby="placesTitle">
   <div class="sheet-head">
@@ -1063,6 +1085,7 @@ function renderPresets(){
 renderPresets();
 function renderAll(){ renderTabs(); renderHeatmap(); renderBest(); renderDetail(); renderParams(); updateModDot(); }
 async function init(){
+  lastFetch=Date.now();
   document.getElementById("fetched").textContent = "最新の予報を取得中…";
   try{ DATA = await loadLive(); document.getElementById("fetched").textContent = `予報データ ${DATA.fetched} 取得`; }
   catch(e){ DATA = SNAPSHOT; document.getElementById("fetched").textContent = `最新の予報を取得できませんでした。${DATA.fetched} 時点のデータを表示中`; }
@@ -1107,6 +1130,45 @@ async function init(){
   if(mode){ setTimeout(()=>show(mode),2500); return; }
   window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferred=e; if(isAndroid) setTimeout(()=>show("android"),2500); });
   window.addEventListener("appinstalled",()=>hide(true));
+})();
+// ホーム画面から開いたときの更新：戻ってきたら古い予報を取り直す＋上に引っ張って再読み込み
+let lastFetch=0;
+const STANDALONE=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&Date.now()-lastFetch>15*60e3) init(); });
+if(STANDALONE){
+  const ptr=document.getElementById("ptr"), icon=ptr.firstElementChild, TH=80;
+  let y0=null,x0=0,dy=0,busy=false;
+  const set=d=>{ const t=Math.min(d*0.5,70); ptr.style.transform=`translateY(${t-60+20}px)`; ptr.style.opacity=Math.min(d/TH,1); icon.style.transform=`rotate(${Math.min(d/TH,1)*270}deg)`; };
+  addEventListener("touchstart",e=>{ if(busy||window.scrollY>0||document.querySelector("dialog[open]")||e.touches.length>1){ y0=null; return; } y0=e.touches[0].clientY; x0=e.touches[0].clientX; dy=0; ptr.classList.remove("back"); },{passive:true});
+  addEventListener("touchmove",e=>{ if(y0==null) return; const t=e.touches[0]; dy=t.clientY-y0; if(dy<=0||Math.abs(t.clientX-x0)>dy){ dy=0; set(0); return; } set(dy); },{passive:true});
+  addEventListener("touchend",()=>{ if(y0==null) return; y0=null; ptr.classList.add("back");
+    if(dy>=TH){ busy=true; set(TH); ptr.classList.add("spin"); setTimeout(()=>location.reload(),350); }
+    else { ptr.style.transform=""; ptr.style.opacity=0; } });
+}
+
+// 通知のテスト（ロゴを5回続けてタップで開く）
+(()=>{
+  const VAPID="BOCZUoWd-l7xMT7b8z28rLeYwyJmlnIz9hqmKkiav_72_zHk7EBjeve5c87-PqctIsWoowEpexypNgzb9shfxl4";
+  const dlg=document.getElementById("ntest"), msg=document.getElementById("ntestMsg"), go=document.getElementById("ntestGo");
+  let taps=[];
+  document.querySelector(".logo").addEventListener("click",()=>{ const n=Date.now(); taps=taps.filter(t=>n-t<2000).concat(n); if(taps.length>=5){ taps=[]; dlg.showModal(); } });
+  document.getElementById("ntestClose").onclick=()=>dlg.close();
+  dlg.addEventListener("click",e=>{ if(e.target===dlg) dlg.close(); });
+  const key=b=>{ const s=atob((b+"=".repeat((4-b.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(s,c=>c.charCodeAt(0)); };
+  go.onclick=async()=>{
+    if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){ msg.textContent= STANDALONE?"この端末は通知に対応していません。":"ホーム画面のアイコンから開いて試してください。"; return; }
+    go.disabled=true;
+    try{
+      const perm=await Notification.requestPermission();
+      if(perm!=="granted"){ msg.textContent="通知が許可されていません。設定アプリ →「通知」から許可できます。"; go.disabled=false; return; }
+      const reg=await navigator.serviceWorker.ready;
+      const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(VAPID)});
+      msg.textContent="送りました。アプリを閉じて10秒待ってください。";
+      const r=await fetch("/api/push-test",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subscription:sub,delay:10})});
+      if(!r.ok) msg.textContent="送れませんでした（"+r.status+"）";
+    }catch(e){ msg.textContent="うまくいきませんでした："+(e.message||e); }
+    go.disabled=false;
+  };
 })();
 computeTideRange(); renderAll(); init();
 </script>
