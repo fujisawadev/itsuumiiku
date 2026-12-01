@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="いつ海いく？">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="峰ヶ原の今週、いつ入るか。潮・風・うねり・天気から、時間ごとに点数で出します。">
+<title>いつ海いく？</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="いつ海いく？">
+<meta property="og:title" content="いつ海いく？">
+<meta property="og:description" content="峰ヶ原の今週、いつ入るか。潮・風・うねり・天気から、時間ごとに点数で出します。">
+<meta property="og:url" content="https://itsuumiiku.vercel.app/">
+<meta property="og:image" content="https://itsuumiiku.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="峰ヶ原の海の上に「いつ海いく？」のロゴ">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://itsuumiiku.vercel.app/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: 1カラム。主役は海の絵と点数。根拠は「なぜ◯点？」を開いたときだけ見せる */
+:root{
+  --bg:#FFFFFF; --surface:#F6F7F7; --panel:#FFFFFF; --ink:#1F2426; --muted:#6B7275; --line:#E7EAEB; --accent:#0E7C86; --accent-soft:#E3F2F2;
+  --h0:#ECE6D6; --h1:#D3E3D9; --h2:#9DCBC2; --h3:#4FA2A6; --h4:#1F7584; --h5:#0D4A60;
+  --h0-fg:#6B6550; --h1-fg:#3E5A52; --h2-fg:#1F4A47; --h3-fg:#FFFFFF; --h4-fg:#FFFFFF; --h5-fg:#FFFFFF;
+  --sun:#E3A21A; --cloud:#9AABB1; --cloud-dk:#6F848C; --rain:#2F78A8; --bolt:#E3A21A;
+  --shadow:0 6px 20px rgba(17,34,40,.08), 0 1px 3px rgba(17,34,40,.06);
+  --r-lg:20px; --r-md:14px;
+  --f-body:"Plus Jakarta Sans","Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --f-mono:"Plus Jakarta Sans","Zen Kaku Gothic New",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1315; --surface:#171E21; --panel:#151B1E; --ink:#ECEFEF; --muted:#9AA4A7; --line:#263034; --accent:#4FC3C9; --accent-soft:#16363A;
+  --h0:#1B282E; --h1:#1E3B42; --h2:#215B62; --h3:#2E8389; --h4:#4BAFAF; --h5:#93DDD2;
+  --h0-fg:#7C9096; --h1-fg:#A4C0C0; --h2-fg:#D3E8E5; --h3-fg:#FFFFFF; --h4-fg:#06222A; --h5-fg:#06222A;
+  --sun:#F4C451; --cloud:#8399A1; --cloud-dk:#A9BCC2; --rain:#6DB4E0; --bolt:#F4C451;
+  --shadow:0 6px 20px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1315; --surface:#171E21; --panel:#151B1E; --ink:#ECEFEF; --muted:#9AA4A7; --line:#263034; --accent:#4FC3C9; --accent-soft:#16363A;
+  --h0:#1B282E; --h1:#1E3B42; --h2:#215B62; --h3:#2E8389; --h4:#4BAFAF; --h5:#93DDD2;
+  --h0-fg:#7C9096; --h1-fg:#A4C0C0; --h2-fg:#D3E8E5; --h3-fg:#FFFFFF; --h4-fg:#06222A; --h5-fg:#06222A;
+  --sun:#F4C451; --cloud:#8399A1; --cloud-dk:#A9BCC2; --rain:#6DB4E0; --bolt:#F4C451;
+  --shadow:0 6px 20px rgba(0,0,0,.35); color-scheme:dark}
+html{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+img{max-width:100%}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-variant-numeric:tabular-nums}
+.app{max-width:560px;margin:0 auto;padding-inline:20px;padding-block:12px 56px;display:flex;flex-direction:column;gap:36px}
+@media (max-width:380px){.app{padding-inline:16px}}
+
+/* ヘッダー */
+.topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;min-height:48px}
+.topbar .logo{justify-self:start}
+.topbar .place{justify-self:center}
+.topbar .iconbtn{justify-self:end}
+@media (max-width:359px){.logo img{height:24px}}
+.logo{margin:0;line-height:0}
+.logo img{display:block;height:28px;width:auto}
+.place{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 10px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);background:var(--panel)}
+.place small{color:var(--muted);font-weight:500;font-size:12px}
+button.place{cursor:pointer;color:var(--ink)}
+.place .caret{color:var(--muted);margin-left:-1px}
+.plist{list-style:none;margin:0;padding:0}
+.plist li+li{border-top:1px solid var(--line)}
+.pitem{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 2px;background:none;border:0;text-align:left;font:inherit;color:var(--ink)}
+button.pitem{cursor:pointer}
+.pitem b{display:block;font-size:16px;font-weight:700}
+.pitem small{display:block;font-size:12px;color:var(--muted)}
+.pitem.soon{color:var(--muted)}
+.pitem.soon b{color:var(--muted);font-weight:600}
+.soontag{font-size:11px;font-weight:600;letter-spacing:.04em;border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.iconbtn{position:relative;display:inline-grid;place-items:center;width:42px;height:42px;flex:0 0 auto;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;padding:0}
+.iconbtn .dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid var(--panel)}
+
+/* ヒーロー：海の絵と点数 */
+.hero{display:flex;flex-direction:column;gap:10px;margin-top:-16px}
+.seaviz{position:relative;aspect-ratio:4/5;max-height:520px;width:100%;border-radius:var(--r-lg);overflow:hidden;background:#0C4470;box-shadow:var(--shadow)}
+@media (min-width:520px){.seaviz{aspect-ratio:1/1}}
+.seaviz canvas{display:block;width:100%;height:100%}
+.seaviz.nogl{background:linear-gradient(#2C7ACB 0%,#BFE0F1 50%,#0C4470 52%,#0C4470 100%)}
+.seaviz.nogl canvas{visibility:hidden}
+.seaflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .08s}
+.scrim{position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(to top,rgba(4,16,22,.62),rgba(4,16,22,0));pointer-events:none}
+.htop{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.tag{font-size:12px;font-weight:600;color:#10262C;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:4px 11px}
+.tag.ghost{background:rgba(6,22,30,.35);color:#fff}
+.hbottom{position:absolute;left:20px;right:20px;bottom:18px;color:#fff;pointer-events:none}
+.hwhen{font-size:14px;font-weight:600;opacity:.92}
+.hscore{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+.hscore b{font-size:64px;line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hscore span{font-size:20px;font-weight:700}
+.vizrow{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding-inline:4px}
+.vizcap{font-size:12px;color:var(--muted);min-width:0;margin-right:auto}
+.vizcap:empty{display:none}
+.livelink{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;padding:8px 0}
+
+/* 4つの要点 */
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
+.fact{display:flex;gap:12px;align-items:center;min-width:0}
+.fact .ic{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;color:var(--ink)}
+.fact .k{font-size:12px;color:var(--muted)}
+.fact .v{font-size:17px;font-weight:700;line-height:1.3}
+.fact .s{font-size:13px;color:var(--muted)}
+.warn{background:var(--accent-soft);border-radius:var(--r-md);padding:12px 14px;font-size:14px;font-weight:700;margin:0}
+
+h2{font-size:20px;font-weight:700;margin:0 0 14px;letter-spacing:.01em}
+.divider{height:1px;background:var(--line);margin:0}
+
+/* 今週のおすすめ */
+.picks{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:4px 20px 14px;scroll-padding-inline:20px;scrollbar-width:none}
+.picks::-webkit-scrollbar{display:none}
+.pick{flex:0 0 72%;max-width:260px;scroll-snap-align:start;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:var(--r-md);padding:16px;display:flex;flex-direction:column;gap:4px;cursor:pointer;box-shadow:var(--shadow)}
+.pick.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),var(--shadow)}
+.pick .top{display:flex;justify-content:space-between;align-items:center}
+.pick .d{font-size:13px;color:var(--muted);font-weight:600}
+.pick .t{font-size:20px;font-weight:700;line-height:1.25}
+.pick .m{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:4px}
+.badge{display:inline-grid;place-items:center;min-width:40px;height:28px;padding:0 8px;border-radius:999px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+
+/* 日にちと時間 */
+.days{display:flex;gap:8px;overflow-x:auto;margin-inline:-20px;padding:2px 20px 8px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 auto;width:58px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.day .w{font-size:12px;color:var(--muted);font-weight:600}
+.day .n{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.day i{display:block;width:8px;height:8px;border-radius:50%;margin-top:2px}
+.day[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.day[aria-pressed="true"] .w{color:var(--bg);opacity:.75}
+.hours{display:flex;align-items:flex-end;gap:4px;height:150px;margin-top:18px}
+.hr{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;background:none;border:0;padding:0;cursor:pointer}
+.hr .col{width:100%;max-width:30px;border-radius:8px 8px 4px 4px;transition:height .25s ease}
+.hr .lb{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hr .sc{font-size:12px;font-weight:700;height:16px;font-variant-numeric:tabular-nums}
+.hr.past{opacity:.35}
+.hr[aria-pressed="true"] .col{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.hr[aria-pressed="true"] .lb{color:var(--ink);font-weight:700}
+.hourscap{font-size:12px;color:var(--muted);margin-top:10px}
+
+/* なぜ◯点？ */
+details.about summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:17px;font-weight:700}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.whybody{display:flex;flex-direction:column;gap:22px}
+.reason{font-size:15px;margin:0}
+.reason b{color:var(--accent)}
+.factors{display:flex;flex-direction:column;gap:12px}
+.frow{display:grid;grid-template-columns:7em minmax(0,1fr) 2.4em;gap:12px;align-items:center;font-size:14px}
+.frow .lab{font-weight:600}
+.frow .lab small{display:block;font-weight:400;color:var(--muted);font-size:12px;line-height:1.35}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--ink);border-radius:3px}
+.bar span.weak{background:var(--accent)}
+.frow .v{font-size:12px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.tidebox h3{margin:0 0 6px;font-size:14px;font-weight:700}
+.tidebox svg{width:100%;height:auto;display:block}
+.tidebox svg.arrow{width:16px;height:16px;display:inline-block}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-top:14px;font-size:13px}
+.kv div{display:flex;justify-content:space-between;gap:8px}
+.kv span:first-child{color:var(--muted)}
+
+/* 記録 */
+.rate{display:flex;flex-direction:column;gap:8px}
+.rate p{margin:0;font-size:15px;font-weight:600}
+.stars{display:flex;gap:6px}
+.stars button{font-size:30px;line-height:1;background:none;border:0;cursor:pointer;color:var(--line);padding:2px}
+.stars button.on{color:var(--ink)}
+.rated{font-size:13px;color:var(--muted);min-height:1.3em}
+
+/* データについて */
+details.about{font-size:13px;color:var(--muted)}
+details.about summary{font-size:14px;font-weight:600;color:var(--ink);padding:6px 0}
+details.about p{margin:8px 0;line-height:1.75}
+details.about a{color:inherit}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.presets .plab{width:100%;color:var(--ink);font-weight:600}
+.presets button{font-size:12px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;cursor:pointer}
+.presets button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+
+/* ホーム画面に追加の案内 */
+.a2hs{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;flex-direction:column;align-items:center;animation:a2in .35s ease-out}
+.a2hs.top{bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));flex-direction:column-reverse}
+@keyframes a2in{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.a2hs.top{animation-name:a2inTop}
+@keyframes a2inTop{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
+.a2card{position:relative;width:100%;max-width:420px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 40px rgba(4,18,26,.22);padding:14px 16px 14px}
+.a2x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:999px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.a2head{display:flex;align-items:center;gap:12px;padding-right:28px}
+.a2head img{border-radius:10px;flex:0 0 auto}
+.a2head b{display:block;font-size:16px}
+.a2head small{display:block;font-size:12px;color:var(--muted)}
+.a2body{margin-top:12px}
+.a2steps{display:flex;align-items:center;gap:8px;font-size:13px}
+.a2step{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:12px;padding:9px 10px}
+.a2step i{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:700;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+.a2step span{min-width:0;line-height:1.35}
+.a2step:last-child{flex:1.45 1 0}
+.a2step span{white-space:nowrap}
+.a2steps{font-size:12.5px;gap:6px}
+.a2step .gl{width:17px;height:17px;vertical-align:-3px;color:#0A84FF}
+.a2sep{flex:0 0 auto;color:var(--muted)}
+.a2btn{display:block;width:100%;text-align:center;font-size:15px;font-weight:700;border:0;border-radius:12px;padding:12px;background:var(--ink);color:var(--bg);text-decoration:none;cursor:pointer}
+.a2arrow{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:12px solid var(--ink);margin-top:8px;animation:a2bob 1.2s ease-in-out infinite}
+.a2hs.top .a2arrow{border-top:0;border-bottom:12px solid var(--ink);margin:0 0 8px;align-self:flex-end;margin-right:18px;animation-name:a2bobUp}
+.a2arrow.none{display:none}
+@keyframes a2bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@keyframes a2bobUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.a2hs,.a2arrow{animation:none}}
+
+/* 設定シート */
+body:has(dialog[open]){overflow:hidden}
+dialog.sheet{border:0;padding:0;background:var(--panel);color:var(--ink);width:min(560px,calc(100% - 32px));max-width:none;max-height:86vh;border-radius:var(--r-lg);box-shadow:0 20px 60px rgba(4,18,26,.35)}
+dialog.sheet[open]{display:flex;flex-direction:column}
+dialog.sheet::backdrop{background:rgba(4,18,26,.45)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 14px 22px;border-bottom:1px solid var(--line)}
+.sheet-head h2{margin:0;font-size:16px}
+.sheet-head .iconbtn{border-color:transparent;background:transparent}
+.sheet-body{padding:20px 22px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+.sheet-foot{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.hint{font-size:13px;color:var(--muted)}
+.btn{font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);padding-inline:26px}
+.params{display:flex;flex-direction:column;gap:18px}
+.prm label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;gap:8px}
+.prm label span{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.prm input[type=range]{width:100%;accent-color:var(--ink)}
+.prm p{margin:0;font-size:12px;color:var(--muted)}
+.formula{font-size:12px;background:var(--surface);border-radius:10px;padding:12px 14px;margin-top:20px;color:var(--muted);line-height:1.7}
+.pointnote{font-size:13px;color:var(--muted);background:var(--surface);border-radius:10px;padding:12px 14px;margin:0 0 20px}
+@media (max-width:600px){
+  dialog.sheet{width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:90vh}
+  dialog.sheet[open]{animation:sheetUp .24s ease-out}
+}
+@keyframes sheetUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){dialog.sheet[open]{animation:none}.hr .col{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <h1 class="logo"><img src="logo.png?v=4" alt="いつ海いく？" width="94" height="28"></h1>
+    <button class="place" id="placeBtn" type="button" aria-haspopup="dialog"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="placeName">峰ヶ原</span><svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button class="iconbtn" id="openSettings" type="button" aria-label="「いい」の定義を調整" title="「いい」の定義を調整"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2" fill="var(--panel)"/><circle cx="15" cy="12" r="2.2" fill="var(--panel)"/><circle cx="7" cy="17" r="2.2" fill="var(--panel)"/></svg><span class="dot" id="modDot" hidden></span></button>
+  </header>
+
+  <section class="hero">
+    <div class="seaviz" id="seaviz">
+      <canvas id="seacv" aria-label="選んだ時間の予報データから描いた海のアニメーション"></canvas>
+      <div class="seaflash" id="seaflash"></div>
+      <div class="scrim"></div>
+      <div class="htop"><span class="tag" id="breakTag"></span><span class="tag ghost" id="confTag"></span></div>
+      <div class="hbottom">
+        <div>
+          <div class="hwhen" id="heroWhen"></div>
+          <div class="hscore"><b id="heroScore"></b><span id="heroVerdict"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="vizrow">
+      <div class="vizcap" id="vizcap"></div>
+      <a class="livelink" href="https://www.youtube.com/watch?v=WdZVIA4Q_LE" target="_blank" rel="noopener" aria-label="峰ヶ原のライブカメラで今の海を見る（YouTubeが開きます）"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2.5"/></svg>今の海を見る<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
+    </div>
+  </section>
+
+  <p class="warn" id="warn" hidden>雷の予報が出ています。海に入るのは避けてください。</p>
+  <section class="facts" id="facts"></section>
+
+  <section>
+    <h2>今週のおすすめ</h2>
+    <div class="picks" id="best"></div>
+  </section>
+
+  <section>
+    <h2>ほかの時間を見る</h2>
+    <div class="days" id="days"></div>
+    <div class="hours" id="hours"></div>
+  </section>
+
+  <section class="why" id="why">
+    <h2><span id="whyScore"></span>点のわけ</h2>
+    <div class="whybody" id="dbody"></div>
+  </section>
+
+  <section class="rate" id="rate"></section>
+
+  <details class="about">
+    <summary>データと計算について</summary>
+    <p id="fetched"></p>
+    <p>予報は <a href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noopener">Open-Meteo Marine</a>（波・うねり・潮位・水温）と <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo Forecast</a>（風・天気・気温）から、開くたびに取得しています。</p>
+    <p>点数の計算式と峰ヶ原の条件は仮説です。予報は約8km間隔の格子の値なので、リーフでの実際のサイズや割れ方とはずれがあります。海の絵は予報と海岸工学の式から描いていて、海底の形は仮の値です。★の記録はこの端末にだけ保存されます。</p>
+    <div class="presets" id="presets"></div>
+  </details>
+</div>
+
+<div class="a2hs" id="a2hs" hidden role="dialog" aria-labelledby="a2hsTitle">
+  <div class="a2card">
+    <button class="a2x" id="a2hsClose" type="button" aria-label="閉じる"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+    <div class="a2head"><img src="icon-180.png?v=3" alt="" width="40" height="40"><b id="a2hsTitle">ホーム画面に追加</b></div>
+    <div class="a2body" id="a2hsBody"></div>
+  </div>
+  <span class="a2arrow" id="a2hsArrow" aria-hidden="true"></span>
+</div>
+
+<dialog class="sheet" id="places" aria-labelledby="placesTitle">
+  <div class="sheet-head">
+    <h2 id="placesTitle">ポイントを選ぶ</h2>
+    <button class="iconbtn" id="closePlaces" type="button" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+  </div>
+  <div class="sheet-body">
+    <ul class="plist">
+      <li><button class="pitem" id="pickMinegahara" type="button" aria-current="true"><span><b>峰ヶ原</b><small>鎌倉・七里ヶ浜</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>
+      <li><div class="pitem soon" aria-disabled="true"><span><b>稲村ヶ崎</b><small>鎌倉</small></span><span class="soontag">Coming soon</span></div></li>
+      <li><div class="pitem soon" aria-disabled="true"><span><b>鵠沼</b><small>藤沢</small></span><span class="soontag">Coming soon</span></div></li>
+      <li><div class="pitem soon" aria-disabled="true"><span><b>辻堂</b><small>藤沢</small></span><span class="soontag">Coming soon</span></div></li>
+      <li><div class="pitem soon" aria-disabled="true"><span><b>茅ヶ崎</b><small>茅ヶ崎</small></span><span class="soontag">Coming soon</span></div></li>
+    </ul>
+    <p class="hint" style="margin:16px 0 0">今は峰ヶ原だけに対応しています。ほかのポイントは順次追加します。</p>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="settings" aria-labelledby="prmtitle">
+  <div class="sheet-head">
+    <h2 id="prmtitle">「いい」の定義を調整</h2>
+    <button class="iconbtn" id="closeSettings" type="button" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+  </div>
+  <div class="sheet-body">
+    <p class="pointnote" id="pointnote"></p>
+    <div class="params" id="params"></div>
+    <div class="formula">点数 ＝ 潮 × 風 × サイズ × うねりの向き × 周期 × 天気（それぞれ0〜1に重みを掛けた掛け算）。どれか一つがダメなら全体が下がります。</div>
+    <div class="sheet-foot"><button class="btn" id="reset" type="button">初期値に戻す</button><button class="btn primary" id="doneSettings" type="button">完了</button></div>
+  </div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const SNAPSHOT = {"fetched":"11/3 14:50","times":["2026-11-03T00:00","2026-11-03T01:00","2026-11-03T02:00","2026-11-03T03:00","2026-11-03T04:00","2026-11-03T05:00","2026-11-03T06:00","2026-11-03T07:00","2026-11-03T08:00","2026-11-03T09:00","2026-11-03T10:00","2026-11-03T11:00","2026-11-03T12:00","2026-11-03T13:00","2026-11-03T14:00","2026-11-03T15:00","2026-11-03T16:00","2026-11-03T17:00","2026-11-03T18:00","2026-11-03T19:00","2026-11-03T20:00","2026-11-03T21:00","2026-11-03T22:00","2026-11-03T23:00","2026-11-04T00:00","2026-11-04T01:00","2026-11-04T02:00","2026-11-04T03:00","2026-11-04T04:00","2026-11-04T05:00","2026-11-04T06:00","2026-11-04T07:00","2026-11-04T08:00","2026-11-04T09:00","2026-11-04T10:00","2026-11-04T11:00","2026-11-04T12:00","2026-11-04T13:00","2026-11-04T14:00","2026-11-04T15:00","2026-11-04T16:00","2026-11-04T17:00","2026-11-04T18:00","2026-11-04T19:00","2026-11-04T20:00","2026-11-04T21:00","2026-11-04T22:00","2026-11-04T23:00","2026-11-05T00:00","2026-11-05T01:00","2026-11-05T02:00","2026-11-05T03:00","2026-11-05T04:00","2026-11-05T05:00","2026-11-05T06:00","2026-11-05T07:00","2026-11-05T08:00","2026-11-05T09:00","2026-11-05T10:00","2026-11-05T11:00","2026-11-05T12:00","2026-11-05T13:00","2026-11-05T14:00","2026-11-05T15:00","2026-11-05T16:00","2026-11-05T17:00","2026-11-05T18:00","2026-11-05T19:00","2026-11-05T20:00","2026-11-05T21:00","2026-11-05T22:00","2026-11-05T23:00","2026-11-06T00:00","2026-11-06T01:00","2026-11-06T02:00","2026-11-06T03:00","2026-11-06T04:00","2026-11-06T05:00","2026-11-06T06:00","2026-11-06T07:00","2026-11-06T08:00","2026-11-06T09:00","2026-11-06T10:00","2026-11-06T11:00","2026-11-06T12:00","2026-11-06T13:00","2026-11-06T14:00","2026-11-06T15:00","2026-11-06T16:00","2026-11-06T17:00","2026-11-06T18:00","2026-11-06T19:00","2026-11-06T20:00","2026-11-06T21:00","2026-11-06T22:00","2026-11-06T23:00","2026-11-07T00:00","2026-11-07T01:00","2026-11-07T02:00","2026-11-07T03:00","2026-11-07T04:00","2026-11-07T05:00","2026-11-07T06:00","2026-11-07T07:00","2026-11-07T08:00","2026-11-07T09:00","2026-11-07T10:00","2026-11-07T11:00","2026-11-07T12:00","2026-11-07T13:00","2026-11-07T14:00","2026-11-07T15:00","2026-11-07T16:00","2026-11-07T17:00","2026-11-07T18:00","2026-11-07T19:00","2026-11-07T20:00","2026-11-07T21:00","2026-11-07T22:00","2026-11-07T23:00","2026-11-08T00:00","2026-11-08T01:00","2026-11-08T02:00","2026-11-08T03:00","2026-11-08T04:00","2026-11-08T05:00","2026-11-08T06:00","2026-11-08T07:00","2026-11-08T08:00","2026-11-08T09:00","2026-11-08T10:00","2026-11-08T11:00","2026-11-08T12:00","2026-11-08T13:00","2026-11-08T14:00","2026-11-08T15:00","2026-11-08T16:00","2026-11-08T17:00","2026-11-08T18:00","2026-11-08T19:00","2026-11-08T20:00","2026-11-08T21:00","2026-11-08T22:00","2026-11-08T23:00","2026-11-09T00:00","2026-11-09T01:00","2026-11-09T02:00","2026-11-09T03:00","2026-11-09T04:00","2026-11-09T05:00","2026-11-09T06:00","2026-11-09T07:00","2026-11-09T08:00","2026-11-09T09:00","2026-11-09T10:00","2026-11-09T11:00","2026-11-09T12:00","2026-11-09T13:00","2026-11-09T14:00","2026-11-09T15:00","2026-11-09T16:00","2026-11-09T17:00","2026-11-09T18:00","2026-11-09T19:00","2026-11-09T20:00","2026-11-09T21:00","2026-11-09T22:00","2026-11-09T23:00"],"points":{"minegahara":{"wh":[1.12,1.1,1.08,1.06,1.04,1.0,0.98,0.94,0.92,0.88,0.84,0.82,0.78,0.76,0.74,0.72,0.72,0.7,0.7,0.7,0.68,0.68,0.68,0.7,0.7,0.68,0.68,0.66,0.66,0.68,0.68,0.68,0.7,0.7,0.7,0.72,0.72,0.74,0.76,0.78,0.8,0.82,0.84,0.86,0.88,0.9,0.96,1.02,1.08,1.16,1.24,1.32,1.4,1.5,1.58,1.6,1.6,1.62,1.6,1.6,1.58,1.54,1.48,1.44,1.4,1.34,1.3,1.28,1.28,1.26,1.26,1.26,1.26,1.28,1.28,1.3,1.34,1.36,1.4,1.42,1.44,1.46,1.46,1.44,1.44,1.4,1.34,1.3,1.24,1.2,1.14,1.08,1.04,0.98,0.94,0.92,0.88,0.86,0.82,0.8,0.78,0.76,0.74,0.74,0.72,0.72,0.7,0.66,0.64,0.62,0.6,0.58,0.58,0.58,0.58,0.58,0.58,0.58,0.56,0.54,0.52,0.5,0.48,0.46,0.46,0.46,0.46,0.44,0.44,0.42,0.4,0.38,0.36,0.34,0.34,0.32,0.32,0.3,0.3,0.32,0.34,0.36,0.38,0.4,0.42,0.44,0.46,0.48,0.48,0.48,0.48,0.48,0.46,0.46,0.44,0.4,0.38,0.36,0.34,0.32,0.32,0.32,0.32,0.34,0.34,0.36,0.38,0.42],"sh":[0.84,0.82,0.82,0.8,0.78,0.74,0.72,0.7,0.7,0.68,0.68,0.66,0.66,0.66,0.64,0.64,0.64,0.66,0.66,0.66,0.66,0.66,0.66,0.66,0.66,0.66,0.64,0.64,0.62,0.6,0.58,0.58,0.58,0.58,0.58,0.58,0.58,0.56,0.54,0.52,0.52,0.5,0.5,0.54,0.58,0.62,0.74,0.86,0.98,1.06,1.14,1.22,1.32,1.4,1.5,1.52,1.52,1.54,1.52,1.52,1.5,1.46,1.44,1.4,1.34,1.26,1.2,1.16,1.1,1.06,1.04,1.04,1.02,1.02,1.04,1.04,1.16,1.28,1.4,1.42,1.44,1.46,1.44,1.4,1.38,1.32,1.24,1.18,1.12,1.04,0.98,0.94,0.88,0.84,0.8,0.74,0.7,0.62,0.56,0.48,0.5,0.52,0.54,0.54,0.54,0.54,0.54,0.52,0.52,0.5,0.5,0.48,0.48,0.46,0.46,0.46,0.44,0.44,0.42,0.42,0.4,0.36,0.32,0.28,0.28,0.26,0.26,0.26,0.28,0.28,0.28,0.28,0.28,0.28,0.28,0.28,0.28,0.3,0.3,0.3,0.3,0.3,0.3,0.28,0.28,0.28,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.24,0.24,0.24,0.24,0.24,0.24,0.26,0.26,0.28,0.3],"sd":[172,172,173,173,173,173,173,168,163,158,158,158,158,158,157,157,157,157,157,158,158,159,159,159,159,159,159,159,158,157,156,156,157,157,156,155,154,155,155,156,154,152,150,154,157,161,157,152,148,149,149,150,150,151,151,152,152,153,153,153,153,153,154,154,152,150,148,152,156,160,159,157,156,159,163,166,165,164,163,163,162,162,161,160,159,158,157,156,155,154,153,160,167,174,174,175,175,167,160,152,160,168,176,185,194,203,202,201,200,200,199,199,199,199,199,199,198,198,198,199,199,198,198,197,177,158,138,138,138,138,138,138,138,138,137,137,137,136,136,136,136,136,136,135,135,135,135,135,135,134,134,134,134,134,134,133,133,133,132,132,132,132,132,132,131,131,131,131],"sp":[8.85,8.8,8.8,8.75,8.65,8.55,8.55,8.75,9.05,9.25,9.2,9.1,9.0,9.0,9.1,9.1,9.0,8.9,8.75,8.65,8.55,8.5,8.45,8.45,8.45,8.45,8.4,8.4,8.35,8.3,8.25,8.2,8.15,8.1,7.9,7.7,7.7,8.15,8.8,9.25,9.25,9.05,8.75,8.4,8.0,7.65,7.5,7.4,7.4,7.5,7.7,7.85,7.9,7.95,7.95,7.95,7.95,8.0,8.05,8.15,8.2,8.25,8.3,8.3,8.25,8.2,8.15,8.2,8.25,8.25,8.15,8.05,8.0,8.05,8.2,8.4,8.75,9.15,9.45,9.6,9.6,9.6,9.6,9.55,9.5,9.35,9.2,9.05,8.95,8.85,8.65,8.15,7.55,7.1,6.9,6.8,6.75,6.75,6.8,6.7,6.35,5.85,5.55,5.6,5.8,5.9,5.7,5.4,5.2,5.2,5.3,5.4,5.4,5.4,5.35,5.35,5.3,5.3,5.3,5.25,5.2,4.9,4.6,4.8,5.95,7.65,8.85,9.15,8.95,8.8,8.75,8.75,8.7,8.7,8.65,8.65,8.65,8.6,8.55,8.45,8.35,8.3,8.3,8.35,8.35,8.3,8.2,8.1,8.05,8.0,7.95,7.9,7.9,7.85,7.8,7.75,7.7,7.6,7.55,7.45,7.4,7.4,7.3,7.1,6.85,6.7,6.65,6.7],"ww":[0.0,0.0,0.0,0.0,0.02,0.02,0.04,0.08,0.1,0.14,0.12,0.1,0.08,0.06,0.06,0.04,0.04,0.06,0.06,0.06,0.04,0.04,0.08,0.1,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.28,0.3,0.3,0.32,0.32,0.32,0.3,0.3,0.3,0.32,0.32,0.34,0.36,0.38,0.4,0.4,0.42,0.44,0.46,0.48,0.46,0.44,0.42,0.44,0.46,0.48,0.48,0.46,0.46,0.36,0.24,0.14,0.1,0.08,0.04,0.04,0.02,0.02,0.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.02,0.02,0.04,0.04,0.08,0.14,0.18,0.16,0.16,0.14,0.1,0.08,0.04,0.08,0.14,0.18,0.2,0.24,0.26,0.26,0.24,0.24,0.24,0.22,0.22,0.24,0.28,0.3,0.3,0.28,0.28,0.22,0.16,0.1,0.06,0.04,0.0,0.02,0.02,0.04,0.08,0.14,0.18,0.22,0.26,0.3,0.32,0.36,0.38,0.38,0.38,0.38,0.38,0.38,0.38,0.34,0.3,0.26,0.24,0.2,0.18,0.18,0.16,0.16,0.18,0.18,0.2,0.24,0.26],"tide":[0.33,0.2,0.06,-0.06,-0.14,-0.17,-0.14,-0.04,0.09,0.25,0.4,0.52,0.59,0.6,0.56,0.49,0.39,0.31,0.26,0.25,0.28,0.33,0.39,0.42,0.41,0.36,0.26,0.13,-0.01,-0.11,-0.17,-0.14,-0.05,0.1,0.28,0.44,0.57,0.62,0.6,0.51,0.38,0.23,0.11,0.05,0.07,0.14,0.26,0.39,0.49,0.54,0.52,0.44,0.32,0.17,0.06,0.01,0.05,0.17,0.34,0.54,0.72,0.82,0.84,0.76,0.61,0.42,0.23,0.1,0.06,0.11,0.23,0.41,0.59,0.73,0.8,0.77,0.66,0.5,0.33,0.2,0.15,0.19,0.32,0.5,0.69,0.83,0.88,0.83,0.68,0.45,0.2,0.0,-0.12,-0.13,-0.04,0.14,0.37,0.58,0.73,0.78,0.71,0.56,0.37,0.19,0.08,0.05,0.13,0.27,0.46,0.63,0.73,0.72,0.59,0.36,0.08,-0.18,-0.38,-0.46,-0.41,-0.25,0.0,0.27,0.51,0.66,0.69,0.6,0.44,0.26,0.11,0.04,0.07,0.19,0.37,0.56,0.71,0.76,0.67,0.47,0.19,-0.12,-0.37,-0.52,-0.54,-0.43,-0.2,0.08,0.37,0.6,0.72,0.7,0.59,0.41,0.24,0.12,0.1,0.17,0.31,0.49,0.66,0.76,0.73,0.57,0.3,-0.01,-0.31,-0.53,-0.63,-0.58],"sst":[22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,23.0,23.0,23.0,23.0,23.0,23.0,23.0,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.7,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.9,22.9,22.9,23.0,23.0,23.1,23.2,23.2,23.2,23.1,23.1,23.1,23.0,23.0,23.0,22.9,22.9,22.9,22.9,22.9,22.9,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.8,22.7,22.7,22.7,22.7,22.7,22.7,22.6,22.6,22.6,22.6,22.6,22.6,22.6,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.5,22.4,22.4,22.4,22.4,22.4,22.4,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3],"ws":[2.67,2.9,2.98,3.07,3.27,4.0,3.99,3.79,4.2,3.85,4.18,3.85,3.58,3.38,3.22,2.98,2.55,2.39,2.55,2.64,3.22,3.68,4.14,4.3,4.54,4.71,4.88,4.68,4.66,4.66,4.51,4.59,4.88,4.73,4.68,4.65,4.25,4.03,3.89,3.76,3.58,3.45,3.67,3.67,4.06,4.75,4.95,5.65,5.87,5.82,7.2,7.0,7.1,6.7,7.13,6.94,7.57,7.12,6.52,6.8,5.62,4.85,4.37,4.22,3.9,3.09,2.83,2.06,1.14,1.55,1.7,1.75,2.9,3.54,5.48,6.22,6.17,3.4,3.22,4.33,4.55,3.86,2.69,0.63,1.84,2.24,1.81,1.44,0.95,0.25,0.5,1.07,2.17,2.21,2.61,2.92,3.09,3.07,2.97,2.88,2.86,2.89,2.93,2.93,2.91,2.92,3.02,3.13,3.21,3.16,3.03,3.05,3.33,3.79,4.12,4.21,4.25,4.32,4.28,4.17,4.07,3.96,3.85,3.78,3.82,3.86,3.89,3.85,3.86,3.73,3.56,3.3,2.98,2.44,1.87,1.48,1.27,1.21,1.42,2.02,2.76,3.22,2.97,2.55,2.61,3.16,3.95,4.5,5.28,5.32,5.35,5.35,5.25,5.1,4.81,4.37,3.89,3.48,3.09,2.87,2.72,2.65,2.62,2.7,2.84,3.04,3.32,3.69],"wd":[13,358,14,19,23,13,22,12,12,9,21,25,23,34,36,40,42,33,26,25,30,22,8,1,8,12,15,16,15,15,13,11,11,13,16,19,27,30,29,25,23,22,17,11,10,15,8,13,9,5,359,358,1,1,15,15,8,11,356,358,5,352,11,14,23,29,42,61,52,345,315,246,224,223,218,226,230,268,7,19,19,17,15,342,229,208,191,196,198,270,354,11,8,4,5,7,9,12,17,20,25,28,30,27,24,22,24,29,31,31,31,30,26,23,23,28,37,43,45,44,44,44,46,47,47,48,47,44,41,39,38,39,41,46,56,66,64,52,42,44,46,44,36,20,5,5,9,12,27,28,28,30,31,33,35,39,44,50,56,59,58,54,48,40,34,27,21,16],"wg":[4.7,3.0,1.9,2.2,6.6,6.2,6.6,7.0,7.3,7.8,7.9,7.7,7.5,7.5,7.3,6.7,6.1,4.6,4.1,3.6,2.9,4.6,5.9,6.5,6.8,8.1,9.0,9.1,9.2,9.1,9.1,9.8,9.8,9.5,9.3,10.1,10.6,10.3,10.2,10.1,9.8,9.7,9.0,10.2,11.1,10.8,11.2,11.7,12.7,13.0,12.6,12.4,11.5,12.8,12.8,13.1,13.2,12.6,12.4,10.4,12.4,12.0,10.3,7.0,6.0,4.0,2.5,2.9,5.5,5.1,5.5,6.1,6.1,4.9,3.7,2.4,0.5,0.6,3.1,4.5,4.9,4.8,4.6,3.7,4.3,4.4,4.2,4.1,3.7,2.2,0.8,1.8,3.9,4.7,5.5,5.9,6.3,6.5,6.5,6.6,7.0,7.5,7.8,7.7,7.4,7.3,7.6,8.1,8.4,8.4,8.3,8.3,8.4,8.6,8.8,8.9,9.0,9.1,9.2,9.3,9.3,9.1,8.7,8.4,8.2,8.0,8.0,8.3,8.8,9.1,9.1,8.9,8.7,8.5,8.3,7.7,6.4,4.7,3.8,4.3,5.6,6.6,6.9,6.9,7.1,7.8,8.8,9.5,11.2,11.4,11.5,11.6,11.6,11.7,11.8,11.9,12.1,12.1,12.0,11.7,11.1,10.1,9.0,7.9,7.1,6.7,6.9,7.5],"pr":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.4,3.1,2.8,4.5,14.5,2.8,2.2,7.5,12.1,9.7,7.5,2.6,0.8,0.9,0.2,0.1,0.0,0.1,0.4,1.5,3.0,1.0,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.7,0.7],"tt":[14.6,14.7,14.5,14.5,14.6,14.9,14.3,14.2,15.1,16.4,17.7,18.5,19.2,19.6,19.7,19.6,19.4,18.7,18.2,17.6,17.1,16.4,16.0,15.5,14.8,14.4,14.3,14.0,13.8,13.6,13.3,13.2,13.7,14.5,15.2,15.8,16.1,16.3,16.5,16.5,16.6,16.6,16.4,16.1,16.0,16.0,16.0,15.9,14.5,13.8,13.4,13.5,13.5,14.0,14.3,14.3,14.3,14.3,14.5,14.8,15.2,15.4,15.7,16.1,16.1,15.9,15.8,15.8,15.9,15.8,15.8,16.6,18.3,20.1,22.0,22.1,22.0,21.4,16.8,17.4,18.6,19.9,21.5,22.4,22.6,22.1,22.4,22.3,21.1,19.2,18.4,17.5,17.3,17.0,16.8,16.7,16.6,16.5,16.2,15.8,14.7,13.5,12.8,13.3,14.4,15.4,16.2,16.9,17.4,17.6,17.5,17.1,16.2,14.9,13.7,12.7,11.8,11.1,10.6,10.2,9.9,9.7,9.5,9.4,9.1,8.7,8.7,9.3,10.2,11.1,12.1,13.2,14.0,14.4,14.5,14.4,14.1,13.6,13.1,13.0,12.9,12.7,12.2,11.6,11.0,10.5,10.1,9.9,9.8,9.8,9.9,10.0,10.2,10.4,10.7,11.1,11.5,11.9,12.3,12.4,12.4,12.3,12.2,11.9,11.6,11.2,10.7,10.1],"wc":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,2,2,3,3,3,3,3,3,3,3,3,3,3,3,2,61,63,63,63,65,63,61,63,65,65,63,63,53,53,51,51,2,51,51,61,63,55,53,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,3,2,2,1,1,0,0,0,1,0,0,0,0,0,1,1,2,2,2,2,1,1,1,1,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,53,53],"pp":[0,0,0,0,0,0,0,1,2,2,2,1,0,0,0,0,0,0,2,7,13,16,13,7,2,1,1,2,3,5,6,7,8,10,15,22,27,30,31,31,29,26,27,35,46,57,66,73,80,86,92,94,91,86,82,83,85,86,84,79,75,70,65,61,58,55,51,45,39,31,22,11,4,1,2,2,2,2,2,2,2,2,1,1,0,0,0,0,0,0,0,1,1,2,2,3,4,7,12,14,13,9,6,4,1,0,0,0,0,1,3,4,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,4,9,16,22,27,32,37,42,46,47,42,35,28,24,22,20,18,16,14,12,11,10,10,10,11,12,13,14,15,16],"sunrise":["2026-11-03T06:04","2026-11-04T06:05","2026-11-05T06:06","2026-11-06T06:07","2026-11-07T06:08","2026-11-08T06:09","2026-11-09T06:10"],"sunset":["2026-11-03T16:45","2026-11-04T16:44","2026-11-05T16:44","2026-11-06T16:43","2026-11-07T16:42","2026-11-08T16:41","2026-11-09T16:40"],"grid":[35.291664,139.54167]}}};
+let DATA = SNAPSHOT;
+const COORDS = {minegahara:[35.303,139.508]};
+const NAMES = {minegahara:"峰ヶ原"};
+const DEFAULTS = {
+  minegahara:{facing:195,sizeMin:.8,sizeMax:2.0,tide:.5,onTol:2.5,eastLimit:125,wTide:.7,wWind:1,wSize:1.1,wDir:.7,wPer:.6,wWx:.6,
+    note:"七里ヶ浜のリーフ混じりのポイント。サイズがある日に良くなり、潮の影響はビーチより小さめという想定。"}
+};
+const PKEYS = Object.keys(NAMES);
+let P = loadParams();
+let state = {point:"minegahara", sel:null};
+
+function loadParams(){
+  const base = JSON.parse(JSON.stringify(DEFAULTS));
+  try{ const s = JSON.parse(localStorage.getItem("shiodoki-params-v2")||"null"); if(s) for(const k of PKEYS) Object.assign(base[k], s[k]||{}); }catch(e){}
+  return base;
+}
+function saveParams(){ try{ localStorage.setItem("shiodoki-params-v2", JSON.stringify(P)); }catch(e){} }
+
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const DIR16=["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
+const dir16=d=>DIR16[Math.round(((d%360)+360)%360/22.5)%16];
+const angDiff=(a,b)=>{let d=Math.abs(((a-b)%360+360)%360);return d>180?360-d:d};
+function sizeLabel(h){
+  if(h<.3) return "膝下"; if(h<.45) return "膝"; if(h<.6) return "腿"; if(h<.8) return "腰"; if(h<.95) return "腹";
+  if(h<1.2) return "胸"; if(h<1.4) return "肩"; if(h<1.8) return "頭"; if(h<2.3) return "頭オーバー"; return "ダブル級";
+}
+function swellLabel(d){ if(d<115) return "東"; if(d<145) return "南東"; if(d<205) return "南"; if(d<240) return "南西"; return "西"; }
+const DAYS = ["日","月","火","水","木","金","土"];
+function wxKind(c){
+  if(c<=1) return "sun"; if(c===2) return "partly"; if(c===3) return "cloud"; if(c===45||c===48) return "fog";
+  if(c>=51&&c<=57) return "drizzle"; if(c===65||c===67||c===82) return "heavy"; if((c>=61&&c<=67)||(c>=80&&c<=82)) return "rain";
+  if((c>=71&&c<=77)||c===85||c===86) return "snow"; if(c>=95) return "thunder"; return "cloud";
+}
+const WXLABEL={0:"快晴",1:"晴れ",2:"晴れ時々曇り",3:"曇り",45:"霧",48:"霧",51:"弱い霧雨",53:"霧雨",55:"強い霧雨",56:"霧雨",57:"霧雨",61:"小雨",63:"雨",65:"強い雨",66:"冷たい雨",67:"冷たい強い雨",71:"小雪",73:"雪",75:"大雪",77:"雪",80:"にわか雨",81:"にわか雨",82:"激しいにわか雨",85:"にわか雪",86:"にわか雪",95:"雷雨",96:"雷雨",99:"激しい雷雨"};
+const wxLabel=c=>WXLABEL[c]||"曇り";
+function wxIcon(kind,size=22){
+  const cloudHi='<path d="M7.6 15.5h9.6a3.6 3.6 0 0 0 .4-7.18A5.1 5.1 0 0 0 7.8 8.9a3.3 3.3 0 0 0-.2 6.6z" fill="var(--cloud)"/>';
+  const cloudHiDk='<path d="M7.6 15.5h9.6a3.6 3.6 0 0 0 .4-7.18A5.1 5.1 0 0 0 7.8 8.9a3.3 3.3 0 0 0-.2 6.6z" fill="var(--cloud-dk)"/>';
+  const rays=(cx,cy,r1,r2)=>[0,45,90,135,180,225,270,315].map(a=>{const t=a*Math.PI/180;return `<line x1="${(cx+r1*Math.cos(t)).toFixed(1)}" y1="${(cy+r1*Math.sin(t)).toFixed(1)}" x2="${(cx+r2*Math.cos(t)).toFixed(1)}" y2="${(cy+r2*Math.sin(t)).toFixed(1)}"/>`}).join("");
+  const drops=(n,len)=>{let o="";const xs=n===2?[10,15]:n===3?[8.5,12.5,16.5]:[7.5,10.8,14.1,17.4];for(const x of xs)o+=`<line x1="${x}" y1="17.5" x2="${x-1.2}" y2="${17.5+len}"/>`;return `<g stroke="var(--rain)" stroke-width="1.8" stroke-linecap="round">${o}</g>`;};
+  const g={
+    sun:`<circle cx="12" cy="12" r="4.4" fill="var(--sun)"/><g stroke="var(--sun)" stroke-width="1.8" stroke-linecap="round">${rays(12,12,6.8,9.2)}</g>`,
+    partly:`<circle cx="9" cy="8.5" r="3.4" fill="var(--sun)"/><g stroke="var(--sun)" stroke-width="1.6" stroke-linecap="round">${rays(9,8.5,5.2,6.9)}</g><path d="M9.6 19h8a3.2 3.2 0 0 0 .35-6.38A4.5 4.5 0 0 0 9.8 13.1a2.95 2.95 0 0 0-.2 5.9z" fill="var(--cloud)"/>`,
+    cloud:`<path d="M7 18.5h10.5a4 4 0 0 0 .45-7.98A5.6 5.6 0 0 0 7.2 11.1a3.7 3.7 0 0 0-.2 7.4z" fill="var(--cloud)"/>`,
+    fog:`<g stroke="var(--cloud-dk)" stroke-width="2" stroke-linecap="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="16" x2="20" y2="16"/></g>`,
+    drizzle:cloudHi+drops(2,2.2),
+    rain:cloudHi+drops(3,3.6),
+    heavy:cloudHiDk+drops(4,4.6),
+    snow:cloudHi+'<g fill="var(--rain)"><circle cx="9" cy="19" r="1.2"/><circle cx="13" cy="20.5" r="1.2"/><circle cx="16.5" cy="18.8" r="1.2"/></g>',
+    thunder:cloudHiDk+'<path d="M12.6 15.2 9.4 19.6h2.8l-1.3 3.4 4.2-5.2h-2.8l1.4-2.6z" fill="var(--bolt)"/>'
+  };
+  return `<svg class="wxi" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto;vertical-align:middle">${g[kind]||g.cloud}</svg>`;
+}
+function dayWx(k,day){
+  const d=DATA.points[k]; const cnt={}; let tmax=-99, hasThunder=false;
+  for(let h=0;h<24;h++){ const i=day*24+h; if(!isDaylight(k,i)) continue; const kd=wxKind(d.wc[i]); if(kd==="thunder") hasThunder=true; cnt[kd]=(cnt[kd]||0)+1; tmax=Math.max(tmax,d.tt[i]); }
+  let best="cloud",bn=-1; for(const x in cnt) if(cnt[x]>bn){bn=cnt[x];best=x;}
+  return {kind:hasThunder?"thunder":best, tmax};
+}
+function dayInfo(i){ const t=DATA.times[i]; const dt=new Date(t+":00+09:00"); return {md:`${+t.slice(5,7)}/${+t.slice(8,10)}`, dow:DAYS[dt.getUTCDay()===undefined?0:new Date(t.slice(0,10)+"T12:00:00+09:00").getUTCDay()], hour:+t.slice(11,13)}; }
+
+const tideRange = {};
+function computeTideRange(){ for(const k of PKEYS){ const a=DATA.points[k].tide; tideRange[k]=[Math.min(...a),Math.max(...a)]; } }
+async function loadLive(){
+  const get=async u=>{ const r=await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); };
+  const res=await Promise.all(PKEYS.map(async k=>{
+    const [la,lo]=COORDS[k];
+    const [m,w]=await Promise.all([
+      get(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=wave_height,swell_wave_height,swell_wave_direction,swell_wave_period,wind_wave_height,sea_level_height_msl,sea_surface_temperature&timezone=Asia/Tokyo&forecast_days=7`),
+      get(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,temperature_2m,weather_code,precipitation_probability&daily=sunrise,sunset&wind_speed_unit=ms&timezone=Asia/Tokyo&forecast_days=7`)
+    ]);
+    const a=m.hourly,b=w.hourly;
+    if(a.time.length!==b.time.length) throw new Error("time mismatch");
+    return [k,{wh:a.wave_height,sh:a.swell_wave_height,sd:a.swell_wave_direction,sp:a.swell_wave_period,ww:a.wind_wave_height,tide:a.sea_level_height_msl,sst:a.sea_surface_temperature,ws:b.wind_speed_10m,wd:b.wind_direction_10m,wg:b.wind_gusts_10m,pr:b.precipitation,tt:b.temperature_2m,wc:b.weather_code,pp:b.precipitation_probability,sunrise:w.daily.sunrise,sunset:w.daily.sunset,grid:[m.latitude,m.longitude]},a.time];
+  }));
+  const pts={}; for(const [k,v] of res) pts[k]=v;
+  for(const k of PKEYS) for(const f of ["wh","sd","sp","ww","tide","ws","wd","wg","pr","tt","wc"]) if(pts[k][f].some(x=>x==null)) throw new Error("missing "+f);
+  const now=new Date(); const hhmm=now.toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+  return {fetched:hhmm,live:true,times:res[0][2],points:pts};
+}
+
+function isDaylight(k,i){
+  const pt=DATA.points[k], day=Math.floor(i/24), h=i%24;
+  const sr=pt.sunrise[day], ss=pt.sunset[day];
+  const srh=+sr.slice(11,13)+ +sr.slice(14,16)/60, ssh=+ss.slice(11,13)+ +ss.slice(14,16)/60;
+  return h+1>srh+0.25 && h<ssh-0.25;
+}
+
+function evalHour(k,i){
+  const p=P[k], d=DATA.points[k];
+  const h=d.wh[i], sd=d.sd[i], sp=d.sp[i], ws=d.ws[i], wd=d.wd[i], lvl=d.tide[i];
+  const [tmin,tmax]=tideRange[k];
+  const tn=(lvl-tmin)/(tmax-tmin);
+  const prev=d.tide[Math.max(0,i-1)], next=d.tide[Math.min(d.tide.length-1,i+1)];
+  const dl=next-prev; const trend = dl>0.05?"上げ":dl<-0.05?"下げ":"潮止まり";
+  // 潮：引いているほど良い。下げ潮はわずかに加点
+  let fT = clamp(1 - p.tide*Math.pow(tn,1.1) + (trend==="下げ"?0.05:0), 0.05, 1);
+  // 風：オフショア成分と風速
+  const off = Math.cos(angDiff(wd,(p.facing+180)%360)*Math.PI/180);
+  let wtype, fW;
+  if(off>0.35){ wtype="オフショア"; fW = ws<=7?1:clamp(1-(ws-7)*0.12,0.35,1); }
+  else if(off<-0.35){ wtype="オンショア"; fW = ws<=p.onTol ? 0.85-0.3*(ws/p.onTol) : clamp(0.55-(ws-p.onTol)*0.13,0.06,1); }
+  else { wtype="サイド"; fW = ws<=3?0.85:clamp(0.85-(ws-3)*0.12,0.2,1); }
+  // サイズ：腰〜頭が1。小さい・大きいほど下がる
+  let fS;
+  if(h<p.sizeMin) fS = clamp((h-0.25)/(p.sizeMin-0.25),0.04,1);
+  else if(h>p.sizeMax) fS = clamp(1-(h-p.sizeMax)/0.8,0.05,1);
+  else fS = 1;
+  // うねりの向き：東うねりはダンパー
+  let fD;
+  if(sd<p.eastLimit) fD=0.35; else if(sd<p.eastLimit+25) fD=0.7; else if(sd<=230) fD=1; else fD=0.7;
+  // 周期：長いほどうねりにパワーとまとまりがある
+  const fP = clamp((sp-4)/4,0.2,1);
+  // 天気：晴れは減点なし。雨は降水量で段階的に下げ、雷は安全のため大きく下げる
+  const wc=d.wc[i], pr=d.pr[i], kind=wxKind(wc);
+  let fX = {sun:1,partly:.97,cloud:.92,fog:.85,drizzle:.85,rain:.75,heavy:.55,snow:.6,thunder:.05}[kind];
+  if(kind!=="thunder" && pr>0) fX = Math.min(fX, pr<0.5?.88:pr<1?.8:pr<3?.68:pr<8?.5:.35);
+  const f={tide:fT,wind:fW,size:fS,dir:fD,per:fP,wx:fX};
+  const w={tide:p.wTide,wind:p.wWind,size:p.wSize,dir:p.wDir,per:p.wPer,wx:p.wWx};
+  let num=0; for(const x in f){ num+=w[x]*Math.log(Math.max(f[x],0.02)); }
+  const score = Math.round(100*Math.exp(num));
+  return {score,f,w,raw:{h,sd,sp,ws,wd,wg:d.wg[i],lvl,tn,trend,wtype,ww:d.ww[i],sst:d.sst[i],pr,wc,kind,tt:d.tt[i],pp:d.pp[i]}};
+}
+function bucket(s){ return s>=85?5:s>=72?4:s>=60?3:s>=45?2:s>=30?1:0; }
+function verdict(s){ return s>=80?"入るべき":s>=65?"アリ":s>=45?"微妙":"見送り"; }
+function confidence(i){ const d=Math.floor(i/24); return d<=1?"予報の確度：高":d<=3?"予報の確度：中":"予報の確度：低"; }
+const FNAME={tide:"潮",wind:"風",size:"サイズ",dir:"うねりの向き",per:"周期",wx:"天気"};
+
+function reasonText(e){
+  const r=e.raw; const tdesc=r.tn<.33?"引き目":r.tn<.66?"中くらい":"満ち目";
+  const parts=[`${r.trend}・潮は${tdesc}`, `${dir16(r.wd)}の風 ${r.ws.toFixed(1)}m/s（${r.wtype}）`, `${swellLabel(r.sd)}うねり ${sizeLabel(r.h)}・${r.sp.toFixed(1)}秒`];
+  let weakest=null,wv=1; for(const x in e.f){ if(e.f[x]<wv){wv=e.f[x];weakest=x;} }
+  return {parts, weakest: wv<0.75?weakest:null};
+}
+
+function isPast(i){
+  const now=new Date(Date.now()+9*3600e3).toISOString().slice(0,13);
+  return DATA.times[i].slice(0,13) < now;
+}
+function bestWindows(){
+  const res=[];
+  for(const k of PKEYS){
+    for(let day=0; day<7; day++){
+      let best=-1,bi=-1; const sc={};
+      for(let h=0;h<24;h++){ const i=day*24+h; if(!isDaylight(k,i)||isPast(i)) continue; sc[i]=evalHour(k,i).score; if(sc[i]>best){best=sc[i];bi=i;} }
+      if(bi<0) continue;
+      let s=bi,e=bi; const th=Math.max(best-8,50);
+      while(sc[s-1]!==undefined && sc[s-1]>=th) s--;
+      while(sc[e+1]!==undefined && sc[e+1]>=th) e++;
+      res.push({k,day,s,e,peak:best,bi});
+    }
+  }
+  res.sort((a,b)=>b.peak-a.peak);
+  const out=[],used=new Set();
+  for(const r of res){ if(used.has(r.day)) continue; used.add(r.day); out.push(r); if(out.length===3) break; }
+  return out;
+}
+
+function windowWx(r){
+  const d=DATA.points[r.k]; let tmin=99,tmax=-99,prmax=0;
+  for(let i=r.s;i<=r.e;i++){ tmin=Math.min(tmin,d.tt[i]); tmax=Math.max(tmax,d.tt[i]); prmax=Math.max(prmax,d.pr[i]); }
+  const a=Math.round(tmin), b=Math.round(tmax);
+  const k1=wxKind(d.wc[r.s]), k2=wxKind(d.wc[r.e]);
+  const icons = k1===k2 ? wxIcon(k1,24) : `${wxIcon(k1,24)}<span class="conf">→</span>${wxIcon(k2,24)}`;
+  const label = k1===k2 ? wxLabel(d.wc[r.s]) : `${wxLabel(d.wc[r.s])}のち${wxLabel(d.wc[r.e])}`;
+  return `<span class="wx">${icons}${label}<span class="tmp">${a===b?a:`${a}〜${b}`}℃</span>${prmax>0?`<span class="conf">最大${prmax.toFixed(1)}mm/h</span>`:""}</span>`;
+}
+function pill(s){ const b=bucket(s); return `<span class="scorepill" style="background:var(--h${b});color:var(--h${b}-fg)">${s}</span>`; }
+
+function tideSvg(k,i){
+  const d=DATA.points[k], day=Math.floor(i/24), [tmin,tmax]=tideRange[k];
+  const W=340,H=130,pl=30,pr=10,pt=14,pb=24;
+  const x=h=>pl+(W-pl-pr)*h/23, y=v=>pt+(H-pt-pb)*(1-(v-tmin)/(tmax-tmin));
+  const pts=[]; for(let h=0;h<24;h++) pts.push([x(h),y(d.tide[day*24+h])]);
+  const line=pts.map(p=>p.map(n=>n.toFixed(1)).join(",")).join(" ");
+  const area=`${pl},${H-pb} ${line} ${x(23)},${H-pb}`;
+  let lo=0,hi=0; for(let h=0;h<24;h++){ if(d.tide[day*24+h]<d.tide[day*24+lo]) lo=h; if(d.tide[day*24+h]>d.tide[day*24+hi]) hi=h; }
+  const sr=d.sunrise[day], ss=d.sunset[day]; const srh=+sr.slice(11,13)+ +sr.slice(14,16)/60, ssh=+ss.slice(11,13)+ +ss.slice(14,16)/60;
+  const hh=i%24;
+  let ticks=""; for(const h of [0,6,12,18]) ticks+=`<text x="${x(h)}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--muted)" font-family="var(--f-mono)">${h}時</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="この日の潮位">
+    <rect x="${x(srh)}" y="${pt}" width="${x(ssh)-x(srh)}" height="${H-pt-pb}" fill="var(--bg)"/>
+    <polygon points="${area}" fill="var(--h2)" opacity=".55"/>
+    <polyline points="${line}" fill="none" stroke="var(--h4)" stroke-width="2"/>
+    <line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="var(--line)"/>
+    <text x="${pl-6}" y="${y(tmax)+4}" font-size="10" text-anchor="end" fill="var(--muted)" font-family="var(--f-mono)">${tmax.toFixed(1)}</text>
+    <text x="${pl-6}" y="${y(tmin)+4}" font-size="10" text-anchor="end" fill="var(--muted)" font-family="var(--f-mono)">${tmin.toFixed(1)}</text>
+    <text x="${x(lo)}" y="${y(d.tide[day*24+lo])+14}" font-size="10" text-anchor="middle" fill="var(--ink)">干潮 ${lo}時</text>
+    <text x="${x(hi)}" y="${y(d.tide[day*24+hi])-5}" font-size="10" text-anchor="middle" fill="var(--ink)">満潮 ${hi}時</text>
+    <line x1="${x(hh)}" x2="${x(hh)}" y1="${pt}" y2="${H-pb}" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <circle cx="${x(hh)}" cy="${y(d.tide[i])}" r="4.5" fill="var(--accent)"/>
+    ${ticks}
+  </svg>`;
+}
+
+function windArrow(wd){
+  // 風が吹いていく方向に矢印を向ける
+  const rot=(wd+180)%360;
+  return `<svg class="arrow" width="18" height="18" viewBox="0 0 20 20" style="vertical-align:-4px" aria-hidden="true"><g transform="rotate(${rot} 10 10)"><path d="M10 2 L15 12 L10 9.5 L5 12 Z" fill="var(--ink)"/><line x1="10" y1="9" x2="10" y2="18" stroke="var(--ink)" stroke-width="1.6"/></g></svg>`;
+}
+
+function renderTabs(){
+  document.getElementById("placeName").textContent = NAMES[state.point];
+  document.getElementById("pointnote").textContent = `${NAMES[state.point]}の仮説：${P[state.point].note}　ほかのポイントは準備中です。`;
+}
+
+const ICONS={
+  size:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M4 12c1-4 4-7 8-7 2.5 0 4 1.2 5 3-2-.6-4 .2-4.6 2.4"/></svg>',
+  wind:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>',
+  tide:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 14c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/><path d="M12 3v6m0 0-2.5-2.5M12 9l2.5-2.5"/><path d="M2 19h20"/></svg>'
+};
+function dayBest(k,day){
+  let best=-1,bi=null;
+  for(let h=0;h<24;h++){ const i=day*24+h; if(!isDaylight(k,i)||isPast(i)) continue; const s=evalHour(k,i).score; if(s>best){best=s;bi=i;} }
+  return {best,bi};
+}
+function nearestLow(k,i){
+  // 選んだ時間にいちばん近い干潮（前後12時間の極小）
+  const t=DATA.points[k].tide; let best=null;
+  for(let j=Math.max(1,i-12);j<=Math.min(t.length-2,i+12);j++) if(t[j]<=t[j-1]&&t[j]<t[j+1]&&(best===null||Math.abs(j-i)<Math.abs(best-i))) best=j;
+  return best;
+}
+const DOW=["日","月","火","水","木","金","土"];
+function longWhen(i){ const di=dayInfo(i); return `${di.dow}曜 ${di.md} · ${di.hour}:00`; }
+
+function renderBest(){
+  const bw=bestWindows();
+  document.getElementById("best").innerHTML = bw.map(r=>{
+    const di=dayInfo(r.bi), e=evalHour(r.k,r.bi), b=bucket(r.peak), d=DATA.points[r.k];
+    let tmin=99,tmax=-99; for(let i=r.s;i<=r.e;i++){ tmin=Math.min(tmin,d.tt[i]); tmax=Math.max(tmax,d.tt[i]); }
+    const ta=Math.round(tmin), tb=Math.round(tmax);
+    return `<button class="pick${state.sel===r.bi?" sel":""}" type="button" data-i="${r.bi}">
+      <span class="top"><span class="d">${di.dow}曜 ${di.md}</span><span class="badge" style="background:var(--h${b});color:var(--h${b}-fg)">${r.peak}</span></span>
+      <span class="t">${r.s%24}:00–${r.e%24+1}:00</span>
+      <span class="m">${wxIcon(e.raw.kind,20)}${ta===tb?ta:`${ta}〜${tb}`}℃ · ${sizeLabel(e.raw.h)} · ${e.raw.wtype}</span>
+    </button>`;
+  }).join("");
+  document.querySelectorAll(".pick").forEach(b=>b.onclick=()=>{ state.sel=+b.dataset.i; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); });
+}
+
+function renderHeatmap(){
+  const k=state.point;
+  if(state.sel===null){ let bs=-1; for(let d=0;d<7;d++){ const x=dayBest(k,d); if(x.best>bs){bs=x.best;state.sel=x.bi;} } }
+  const sday=Math.floor(state.sel/24);
+  document.getElementById("days").innerHTML = Array.from({length:7},(_,d)=>{
+    const di=dayInfo(d*24), x=dayBest(k,d), dw=dayWx(k,d);
+    return `<button class="day" type="button" data-d="${d}" aria-pressed="${d===sday}" aria-label="${di.md}">
+      <span class="w">${di.dow}</span><span class="n">${+DATA.times[d*24].slice(8,10)}</span>${wxIcon(dw.kind,20)}
+      <i style="background:${x.best>=0?`var(--h${bucket(x.best)})`:"transparent"}"></i></button>`;
+  }).join("");
+  document.querySelectorAll(".day").forEach(b=>b.onclick=()=>{
+    const d=+b.dataset.d, x=dayBest(k,d);
+    if(x.bi!==null) state.sel=x.bi; else { for(let h=0;h<24;h++) if(isDaylight(k,d*24+h)){ state.sel=d*24+h; break; } }
+    renderAll();
+  });
+  let html="";
+  for(let h=0;h<24;h++){
+    const i=sday*24+h; if(!isDaylight(k,i)) continue;
+    const s=evalHour(k,i).score, b=bucket(s), sel=i===state.sel;
+    html+=`<button class="hr${isPast(i)?" past":""}" type="button" data-i="${i}" aria-pressed="${sel}" aria-label="${h}時 ${s}点">
+      <span class="sc">${sel?s:""}</span><span class="col" style="height:${Math.max(6,s)}px;background:var(--h${b})"></span><span class="lb">${h}</span></button>`;
+  }
+  const el=document.getElementById("hours"); el.innerHTML=html;
+  el.querySelectorAll(".hr").forEach(b=>b.onclick=()=>{ state.sel=+b.dataset.i; renderHeatmap(); renderBest(); renderDetail(); });
+}
+
+function renderDetail(){
+  const k=state.point, i=state.sel; if(i===null) return;
+  const e=evalHour(k,i), r=e.raw, rt=reasonText(e), day=Math.floor(i/24);
+  document.getElementById("heroWhen").textContent=longWhen(i);
+  document.getElementById("heroScore").textContent=e.score;
+  document.getElementById("heroVerdict").textContent=verdict(e.score);
+  document.getElementById("confTag").textContent=confidence(i).replace("予報の確度：","確度 ");
+  document.getElementById("whyScore").textContent=e.score;
+  document.getElementById("warn").hidden=r.kind!=="thunder";
+  const tdesc=r.tn<.33?"引き目":r.tn<.66?"中くらい":"満ち目";
+  document.getElementById("facts").innerHTML=`
+    <div class="fact"><span class="ic">${ICONS.size}</span><div><div class="k">サイズ</div><div class="v">${sizeLabel(r.h)}</div><div class="s">${r.h.toFixed(1)}m · ${Math.round(r.sp)}秒</div></div></div>
+    <div class="fact"><span class="ic">${ICONS.wind}</span><div><div class="k">風</div><div class="v">${r.wtype}</div><div class="s">${dir16(r.wd)} ${r.ws.toFixed(0)}m/s</div></div></div>
+    <div class="fact"><span class="ic">${ICONS.tide}</span><div><div class="k">潮</div><div class="v">${r.trend}・${tdesc}</div><div class="s">${(()=>{const j=nearestLow(k,i); if(j===null) return "—"; const d=Math.floor(j/24)-day; return `干潮 ${d<0?"前日":d>0?"翌":""}${j%24}時`;})()}</div></div></div>
+    <div class="fact"><span class="ic">${wxIcon(r.kind,26)}</span><div><div class="k">天気</div><div class="v">${wxLabel(r.wc)} ${Math.round(r.tt)}℃</div><div class="s">水温 ${r.sst!=null?r.sst.toFixed(0)+"℃":"—"}</div></div></div>`;
+  const rows=Object.keys(e.f).map(x=>{
+    const sub={wx:`${wxLabel(r.wc)}・${r.pr.toFixed(1)}mm/h`,tide:`${r.trend}・潮位${r.lvl.toFixed(2)}m`,wind:`${dir16(r.wd)} ${r.ws.toFixed(1)}m/s`,size:`${r.h.toFixed(2)}m`,dir:`${swellLabel(r.sd)}（${Math.round(r.sd)}°）`,per:`${r.sp.toFixed(1)}秒`}[x];
+    return `<div class="frow"><div class="lab">${FNAME[x]}<small>${sub}</small></div><div class="bar"><span class="${x===rt.weakest?"weak":""}" style="width:${Math.round(e.f[x]*100)}%"></span></div><div class="v">${e.f[x].toFixed(2)}</div></div>`;
+  }).join("");
+  document.getElementById("dbody").innerHTML=`
+    <p class="reason">${rt.parts.join("。")}。${rt.weakest?`ネックは<b>${FNAME[rt.weakest]}</b>。`:"大きな弱点はありません。"}</p>
+    <div class="factors">${rows}</div>
+    <div class="tidebox"><h3>この日の潮</h3>${tideSvg(k,i)}
+      <div class="kv">
+        <div><span>風</span><span class="mono">${windArrow(r.wd)} ${dir16(r.wd)} ${r.ws.toFixed(1)}m/s</span></div>
+        <div><span>突風</span><span class="mono">${r.wg.toFixed(1)}m/s</span></div>
+        <div><span>風波</span><span class="mono">${r.ww.toFixed(2)}m</span></div>
+        <div><span>うねり</span><span class="mono">${Math.round(r.sd)}° ${r.sp.toFixed(1)}秒</span></div>
+        <div><span>降水</span><span class="mono">${r.pr.toFixed(1)}mm/h（${r.pp??"—"}%）</span></div>
+        <div><span>潮位</span><span class="mono">${r.lvl.toFixed(2)}m</span></div>
+      </div>
+    </div>`;
+  const key=`${k}|${DATA.times[i]}`; let rec=0; try{ rec=+(JSON.parse(localStorage.getItem("shiodoki-log")||"{}")[key]||0); }catch(err){}
+  document.getElementById("rate").innerHTML=`
+    <p>この時間に入った？</p>
+    <div class="stars" id="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${n<=rec?"on":""}" aria-label="★${n}">★</button>`).join("")}</div>
+    <div class="rated" id="rated">${rec?`★${rec} で記録済み`:"実際の良さを教えてください。予報の精度が上がります"}</div>`;
+  document.querySelectorAll("#stars button").forEach(b=>b.onclick=()=>{
+    const n=+b.dataset.n; try{ const L=JSON.parse(localStorage.getItem("shiodoki-log")||"{}"); L[key]=n; localStorage.setItem("shiodoki-log",JSON.stringify(L)); }catch(err){}
+    document.querySelectorAll("#stars button").forEach(x=>x.classList.toggle("on",+x.dataset.n<=n));
+    document.getElementById("rated").textContent=`★${n} で記録しました。ありがとうございます`;
+  });
+  document.getElementById("vizcap").textContent="";
+  const btype=Sea.update(k,i,e);
+  setVizChips(btype,r); markPreset(null);
+}
+function setVizChips(btype){
+  const t=document.getElementById("breakTag"); t.textContent=btype||""; t.hidden=!btype;
+}
+
+const PRM=[
+  ["sizeMin","ちょうどいいサイズの下限",.3,1.2,.05,v=>`${v.toFixed(2)}m（${sizeLabel(v)}）`,"これより小さいと減点"],
+  ["sizeMax","ちょうどいいサイズの上限",1,2.5,.05,v=>`${v.toFixed(2)}m（${sizeLabel(v)}）`,"これより大きいと減点（上級者向けになる）"],
+  ["tide","潮の効き方",0,.95,.05,v=>v.toFixed(2),"大きいほど「満潮だとダメ」が強くなる"],
+  ["onTol","許せるオンショアの強さ",0.5,6,.5,v=>`${v.toFixed(1)}m/s`,"この風速までのオンショアなら軽い減点で済む"],
+  ["eastLimit","東うねりとみなす角度",90,150,5,v=>`${v}°未満`,"これより東から来るうねりはダンパー扱い"],
+  ["wWind","風の重み",0,3,.1,v=>v.toFixed(1),"スコア全体に対する風の影響の大きさ"],
+  ["wTide","潮の重み",0,3,.1,v=>v.toFixed(1),""],
+  ["wSize","サイズの重み",0,3,.1,v=>v.toFixed(1),""],
+  ["wDir","うねりの向きの重み",0,3,.1,v=>v.toFixed(1),""],
+  ["wPer","周期の重み",0,3,.1,v=>v.toFixed(1),""],
+  ["wWx","天気の重み",0,3,.1,v=>v.toFixed(1),"雨の量でどれだけ下げるか。雷は常に大きく減点"],
+];
+function renderParams(){
+  const k=state.point;
+  document.getElementById("prmtitle").textContent=`「いい」の定義を調整：${NAMES[k]}`;
+  document.getElementById("params").innerHTML = PRM.map(([id,lab,mn,mx,st,fmt,help])=>`
+    <div class="prm"><label for="p-${id}">${lab}<span id="v-${id}">${fmt(P[k][id])}</span></label>
+    <input type="range" id="p-${id}" min="${mn}" max="${mx}" step="${st}" value="${P[k][id]}">${help?`<p>${help}</p>`:""}</div>`).join("");
+  PRM.forEach(([id,,,,,fmt])=>{
+    const el=document.getElementById("p-"+id);
+    el.oninput=()=>{ P[state.point][id]=+el.value; document.getElementById("v-"+id).textContent=fmt(+el.value); saveParams(); updateModDot(); renderBest(); renderHeatmap(); renderDetail(); };
+  });
+}
+document.getElementById("reset").onclick=()=>{ const n=JSON.parse(JSON.stringify(DEFAULTS[state.point])); P[state.point]=n; saveParams(); renderAll(); };
+const dlg=document.getElementById("settings");
+document.getElementById("openSettings").onclick=()=>{ renderParams(); dlg.showModal(); };
+document.getElementById("closeSettings").onclick=()=>dlg.close();
+document.getElementById("doneSettings").onclick=()=>dlg.close();
+const pdlg=document.getElementById("places");
+document.getElementById("placeBtn").onclick=()=>pdlg.showModal();
+document.getElementById("closePlaces").onclick=()=>pdlg.close();
+document.getElementById("pickMinegahara").onclick=()=>pdlg.close();
+pdlg.addEventListener("click",e=>{ if(e.target===pdlg) pdlg.close(); });
+dlg.addEventListener("click",e=>{ if(e.target===dlg) dlg.close(); });
+function updateModDot(){ const k=state.point; document.getElementById("modDot").hidden = !PRM.some(([id])=>P[k][id]!==DEFAULTS[k][id]); }
+
+// 予報データから海を描く（Three.js）。1単位=1m。岸は z=14、u は岸からの沖向き距離
+const Sea=(()=>{
+  const box=document.getElementById("seaviz"), cv=document.getElementById("seacv"), flash=document.getElementById("seaflash");
+  const noop={update(){}};
+  if(!window.THREE){ box.classList.add("nogl"); return noop; }
+  let renderer;
+  try{ renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true}); }catch(err){ box.classList.add("nogl"); return noop; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const scene=new THREE.Scene();
+  scene.fog=new THREE.Fog(0xbfe0f1,250,2600);
+  const cam=new THREE.PerspectiveCamera(40,16/10,0.1,8000);
+  cam.position.set(-45,9,-50); cam.lookAt(25,0,-80);
+  const FWD=new THREE.Vector3();
+
+  const SHORE=14, G=9.81, SLOPE=0.022, PEAKX=[0,90,-80], BOOST=[28,14,9];
+  const shoreZ=x=>{ const d=Math.max(x-80,0); return SHORE-(d<320?0.0003*d*d:30.72+0.192*(d-320)); };
+  const shoreDz=x=>{ const d=Math.max(x-80,0); return -(d<320?0.0006*d:0.192); };
+  const C=()=>new THREE.Color();
+  const U={uTime:{value:0},uOmega:{value:.65},uS:{value:SLOPE},uD0:{value:.3},uHb:{value:1},uSl:{value:.7},uKx:{value:0},
+    uHollow:{value:.5},uChop:{value:.2},uSpray:{value:0},uFlat:{value:1},uUb0:{value:60},uUb1:{value:50},uUb2:{value:40},
+    uSea:{value:C()},uShallow:{value:C()},uHor:{value:C()},uTop:{value:C()},uLine:{value:C()},uCrest:{value:C()},uInt:{value:1}};
+
+  // うねりが浅くなりながら岸へ寄り、割れるラインを越えたら崩れて白波になる
+  const DISP=`
+  uniform float uTime,uOmega,uS,uD0,uHb,uSl,uKx,uHollow,uChop,uSpray,uFlat,uUb0,uUb1,uUb2;
+  float depthAt(float u){ return max(0.05,uD0+uS*u); }
+  float shoreZ(float x){ float d=max(x-80.0,0.0); return ${SHORE}.0-(d<320.0?0.0003*d*d:30.72+0.192*(d-320.0)); }
+  float pk(float dx){ return dx<0.0 ? -dx*uSl : dx*uSl*2.4; }
+  float ubAt(float x){
+    float a=uUb0-pk(x-(${PEAKX[0]}.0)), b=uUb1-pk(x-(${PEAKX[1]}.0)), c=uUb2-pk(x-(${PEAKX[2]}.0));
+    return max(max(a,b),max(c,2.0));
+  }
+  vec3 disp(vec3 p,out float h,out float foam,out float uo){
+    float x=p.x, u=shoreZ(x)-p.z; uo=u;
+    float d=depthAt(u);
+    float phi=(2.0*uOmega/(9.81*uS))*(sqrt(9.81*d)-sqrt(9.81*depthAt(0.0)));
+    float ph0=uOmega*uTime+phi+uKx*x;
+    float ub=ubAt(x);
+    // 割れる前：浅くなるほど高く尖り、岸側の面が切り立って前のめりになる
+    float q=1.0-smoothstep(0.0,45.0,u-ub);
+    float ph=ph0+q*0.88*(0.45+0.55*uHollow)*sin(ph0);
+    float s01=0.5+0.5*sin(ph);
+    float env=0.7+0.3*cos(ph0/7.0+1.3);
+    float hb=max(uHb,0.05)*env;
+    float db=max(uHb,0.25)/0.78;
+    float Hu=hb*pow(clamp(db/d,0.05,1.0),0.25);
+    float yu=Hu*(pow(s01,1.0+q*(1.2+2.8*uHollow))-0.32);
+    float zo=q*(0.25+0.75*uHollow)*Hu*0.6*pow(s01,4.0);
+    float fu=uSpray*exp(-max(u-ub,0.0)/4.0)*pow(s01,10.0)*0.9+(1.0-uHollow)*q*q*pow(s01,10.0)*0.6;
+    // 割れた後：白波の帯が岸へ進みながら小さくなる
+    float k=max(ub-u,0.0);
+    float Hb2=min(hb*0.75,0.55*d)*exp(-k/55.0);
+    float yb=Hb2*(pow(s01,2.6)-0.25);
+    float fb=(0.05+0.95*pow(s01,6.0))*exp(-k/45.0)+exp(-k/5.0)*pow(s01,5.0)*(0.6+0.8*uHollow);
+    float t=smoothstep(ub-4.0,ub+1.0,u);
+    float y=mix(yb,yu,t);
+    foam=mix(fb,fu,t)*uFlat;
+    float cn=sin(dot(p.xz,vec2(0.9,0.4))*1.3+uTime*2.1)+sin(dot(p.xz,vec2(-0.5,0.8))*1.9-uTime*2.7)
+            +sin(dot(p.xz,vec2(0.2,-1.0))*2.7+uTime*3.4)+sin(dot(p.xz,vec2(0.7,-0.6))*3.6-uTime*4.1);
+    y+=uChop*0.08*cn;
+    foam+=uChop*smoothstep(2.0,3.4,cn)*0.5;
+    h=y/max(uHb,0.3);
+    return vec3(x,y,p.z+mix(0.0,zo,t));
+  }`;
+
+  // 岸の近くほど細かい格子
+  const R=170, CC=260, xs=[], us=[];
+  for(let i=0;i<CC;i++){ const t=i/(CC-1); xs.push(-160+1060*Math.pow(t,1.6)); }
+  for(let j=0;j<R;j++) us.push(1+700*Math.pow(j/(R-1),1.9));
+  const gp=[], gi=[];
+  for(let j=0;j<R;j++) for(let i=0;i<CC;i++) gp.push(xs[i],0,shoreZ(xs[i])-us[j]);
+  for(let j=0;j<R-1;j++) for(let i=0;i<CC-1;i++){ const a=j*CC+i,b=a+1,c=a+CC,d=c+1; gi.push(a,b,c,b,d,c); }
+  const fg=new THREE.BufferGeometry(); fg.setAttribute("position",new THREE.Float32BufferAttribute(gp,3)); fg.setIndex(gi);
+  const fillMat=new THREE.ShaderMaterial({uniforms:U,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,
+    vertexShader:`${DISP}
+      varying float vH,vFoam,vFog,vU; varying vec3 vN,vW;
+      void main(){ float h,f,u,h2,f2,u2; vec3 p=disp(position,h,f,u);
+        vec3 px=disp(position+vec3(0.7,0.0,0.0),h2,f2,u2), pz=disp(position+vec3(0.0,0.0,-0.7),h2,f2,u2);
+        vN=normalize(cross(px-p,pz-p)); vH=h; vFoam=f; vU=u; vW=(modelMatrix*vec4(p,1.0)).xyz; vec4 mv=modelViewMatrix*vec4(p,1.0); vFog=smoothstep(60.0,700.0,-mv.z); gl_Position=projectionMatrix*mv; }`,
+    fragmentShader:`uniform vec3 uSea,uShallow,uHor,uTop,uCrest; varying float vH,vFoam,vFog,vU; varying vec3 vN,vW;
+      void main(){ vec3 n=normalize(vN);
+        vec3 v=normalize(cameraPosition-vW);
+        // 水面が空を映す（フレネル反射）。低い角度ほど映り込みが強く、わずかな傾きで明暗が変わる
+        float F=0.02+0.98*pow(1.0-max(dot(n,v),0.0),5.0);
+        vec3 rf=reflect(-v,n); vec3 skyc=mix(uHor,uTop,pow(clamp(rf.y,0.0,1.0),0.6));
+        float lit=clamp(dot(n,normalize(vec3(0.15,1.0,-0.6))),0.0,1.0);
+        float face=clamp(n.z*3.0,0.0,1.0);
+        vec3 body=mix(uSea,uShallow,exp(-vU/55.0))*(0.6+0.5*lit);
+        body=mix(body,body*vec3(0.72,1.12,1.06)*0.85,face);
+        vec3 c=mix(body,skyc,clamp(F,0.0,1.0)*0.9);
+        c+=uCrest*0.12*smoothstep(0.6,1.0,vH)*(1.0-face);
+        c=mix(c,mix(uCrest,vec3(1.0),0.5),clamp(vFoam,0.0,1.0)*0.9); c=mix(c,uHor,vFog); gl_FragColor=vec4(c,1.0); }`});
+  const fill=new THREE.Mesh(fg,fillMat); fill.frustumCulled=false; scene.add(fill);
+
+  const lp=[];
+  for(let j=0;j<R;j++){ for(let i=0;i<CC-1;i++) lp.push(xs[i],0,shoreZ(xs[i])-us[j],xs[i+1],0,shoreZ(xs[i+1])-us[j]); }
+  const lg=new THREE.BufferGeometry(); lg.setAttribute("position",new THREE.Float32BufferAttribute(lp,3));
+  const lineMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
+    vertexShader:`${DISP}
+      varying float vH,vFoam,vFog,vFace;
+      void main(){ float h,f,u,h2,f2,u2; vec3 p=disp(position,h,f,u);
+        vec3 px=disp(position+vec3(0.7,0.0,0.0),h2,f2,u2), pz=disp(position+vec3(0.0,0.0,-0.7),h2,f2,u2);
+        vec3 n=normalize(cross(px-p,pz-p)); vFace=clamp(n.z*3.0,0.0,1.0);
+        p.y+=0.03; vH=h; vFoam=f; vec4 mv=modelViewMatrix*vec4(p,1.0); vFog=smoothstep(40.0,650.0,-mv.z); gl_Position=projectionMatrix*mv; }`,
+    fragmentShader:`uniform vec3 uLine,uCrest; uniform float uInt; varying float vH,vFoam,vFog,vFace;
+      void main(){ vec3 c=mix(uLine,uCrest,smoothstep(0.1,0.9,vH)); c=mix(c,vec3(1.0),clamp(vFoam,0.0,1.0)*0.8);
+        float a=(0.12+0.88*max(smoothstep(-0.4,1.0,vH),clamp(vFoam,0.0,1.0)))*(1.0-vFog)*uInt*(1.0-0.6*vFace); gl_FragColor=vec4(c,a*0.3); }`});
+  const lines=new THREE.LineSegments(lg,lineMat); lines.frustumCulled=false; scene.add(lines);
+
+  // 空
+  const SU={uTop:U.uTop,uHor:U.uHor,uGlow:{value:C()},uGlowAmt:{value:0},uGlowX:{value:.5},uHy:{value:.6},uAspect:{value:1.6}};
+  const sky=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:SU,depthTest:false,depthWrite:false,
+    vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.99999,1.0); }`,
+    fragmentShader:`uniform vec3 uTop,uHor,uGlow; uniform float uGlowAmt,uGlowX,uHy,uAspect; varying vec2 vUv;
+      void main(){ float t=clamp((vUv.y-uHy)/(1.0-uHy),0.0,1.0); vec3 c=mix(uHor,uTop,pow(t,0.6));
+        vec2 d=vec2((vUv.x-uGlowX)*uAspect,vUv.y-(uHy+0.07)); c+=uGlow*uGlowAmt*exp(-dot(d,d)*16.0); gl_FragColor=vec4(c,1.0); }`}));
+  sky.frustumCulled=false; sky.renderOrder=-1; scene.add(sky);
+
+  // 江の島・山並み・富士山
+  const shapeMesh=(draw,mat)=>{ const s=new THREE.Shape(); draw(s); return new THREE.Mesh(new THREE.ShapeGeometry(s),mat); };
+  const islandMat=new THREE.MeshBasicMaterial({color:0x335566,side:THREE.DoubleSide,fog:false});
+  const island=shapeMesh(s=>{ s.moveTo(-16,-1.5); s.bezierCurveTo(-12,2.6,-8,5.3,-3,5.7); s.lineTo(0.2,5.9); s.lineTo(0.2,8.8); s.lineTo(1.1,8.8); s.lineTo(1.1,5.8);
+    s.bezierCurveTo(5,5.5,10,3,17,-1.5); s.lineTo(-16,-1.5); },islandMat);
+  island.scale.set(3.7,3.7,1); island.rotation.y=-Math.PI/2; island.position.set(650,-1,-300); scene.add(island);
+  const hillMat=new THREE.MeshBasicMaterial({color:0x557788,side:THREE.DoubleSide,fog:false});
+  const hills=shapeMesh(s=>{ s.moveTo(-300,-2); s.quadraticCurveTo(-250,9,-200,6); s.quadraticCurveTo(-150,12,-100,7); s.quadraticCurveTo(-60,10,-20,5); s.quadraticCurveTo(10,7,40,3); s.lineTo(60,-2); s.lineTo(-300,-2); },hillMat);
+  hills.scale.set(5,4,1); hills.rotation.y=-Math.PI/2; hills.position.set(2600,-2,-650); scene.add(hills);
+  const fujiMat=new THREE.MeshBasicMaterial({color:0x7799aa,transparent:true,opacity:0,side:THREE.DoubleSide,fog:false});
+  const snowMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,side:THREE.DoubleSide,fog:false});
+  const fuji=new THREE.Group();
+  fuji.add(shapeMesh(s=>{ s.moveTo(40,-2); s.lineTo(88,24); s.lineTo(98,24); s.lineTo(150,-2); s.lineTo(40,-2); },fujiMat));
+  const snow=shapeMesh(s=>{ s.moveTo(74.6,17); s.lineTo(80,18.6); s.lineTo(84,16.8); s.lineTo(88,18.3); s.lineTo(92,16.6); s.lineTo(97,18.4); s.lineTo(101,16.9); s.lineTo(112.6,17); s.lineTo(98,24); s.lineTo(88,24); s.lineTo(74.6,17); },snowMat);
+  snow.position.z=0.1; fuji.add(snow);
+  fuji.scale.set(5,5,1); fuji.rotation.y=-Math.PI/2; fuji.position.set(3000,-2,-520); scene.add(fuji);
+
+  // 海岸：砂浜 → 護岸 → 国道134号 → 七里ヶ浜の丘。海岸線に沿った帯で作る
+  const strip=(xa,xb,n,f)=>{ // f(x,t)→[y,dz]、t=0..1 で帯の手前→奥
+    const pos=[],idx=[]; const m=f.rows;
+    for(let i=0;i<=n;i++){ const x=xa+(xb-xa)*i/n; for(let j=0;j<m;j++){ const [y,dz]=f(x,j/(m-1)); pos.push(x,y,shoreZ(x)+dz); } }
+    for(let i=0;i<n;i++) for(let j=0;j<m-1;j++){ const a=i*m+j,b=a+1,c=a+m,d=c+1; idx.push(a,c,b,b,c,d); }
+    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); return g;
+  };
+  const BEACH=18, WALL=5, ROADW=14;
+  const sandMat=new THREE.MeshBasicMaterial({color:0xcfc4a8,side:THREE.DoubleSide});
+  const sandF=(x,t)=>[0.2+t*1.2,t*BEACH]; sandF.rows=2;
+  scene.add(new THREE.Mesh(strip(-200,1600,120,sandF),sandMat));
+  const wallMat=new THREE.MeshBasicMaterial({color:0x9aa3a0,side:THREE.DoubleSide});
+  const wallF=(x,t)=>[1.4+t*(WALL-1.4),BEACH+t*1.2]; wallF.rows=2;
+  scene.add(new THREE.Mesh(strip(-200,1600,120,wallF),wallMat));
+  const roadMat=new THREE.MeshBasicMaterial({color:0x4a4f52,side:THREE.DoubleSide});
+  const roadF=(x,t)=>[WALL,BEACH+1.2+t*ROADW]; roadF.rows=2;
+  scene.add(new THREE.Mesh(strip(-200,1600,160,roadF),roadMat));
+  const laneMat=new THREE.MeshBasicMaterial({color:0xe9e6dc,side:THREE.DoubleSide});
+  const lineF=(x,t)=>[WALL+0.02,BEACH+1.2+ROADW/2-0.12+t*0.24]; lineF.rows=2;
+  scene.add(new THREE.Mesh(strip(-200,1600,160,lineF),laneMat));
+  const landMat=new THREE.MeshBasicMaterial({color:0x5a7064,side:THREE.DoubleSide});
+  const hillH=x=>18+10*Math.sin(x*0.011+1.2)+6*Math.sin(x*0.027+0.4)+4*Math.sin(x*0.061);
+  const landF=(x,t)=>[WALL+(t<0.15?t/0.15*3:3+(t-0.15)/0.85*hillH(x)),BEACH+1.2+ROADW+t*260]; landF.rows=6;
+  scene.add(new THREE.Mesh(strip(-200,1600,140,landF),landMat));
+  // 車：上下2車線を時速40〜55kmで
+  const NC=44, carGeo=new THREE.BoxGeometry(4.4,1.5,1.8); carGeo.translate(0,0.75,0);
+  const carMat=new THREE.MeshBasicMaterial({color:0xffffff});
+  const cars=new THREE.InstancedMesh(carGeo,carMat,NC); cars.frustumCulled=false; scene.add(cars);
+  const CARC=[0xf2f2f0,0xf2f2f0,0xc9ccce,0x2a2d30,0x1b2a44,0x9e2b25,0xd9d4c4,0x6f7a80];
+  const carS=[]; for(let n=0;n<NC;n++){ const lane=n%2; carS.push({lane,x:-200+Math.random()*1800,v:(11+Math.random()*4)*(lane?-1:1)}); cars.setColorAt(n,new THREE.Color(CARC[n%CARC.length])); }
+  const lp2=new Float32Array(NC*2*3), lc2=new Float32Array(NC*2*3);
+  const lgeo=new THREE.BufferGeometry(); lgeo.setAttribute("position",new THREE.BufferAttribute(lp2,3)); lgeo.setAttribute("color",new THREE.BufferAttribute(lc2,3));
+  const lightMat=new THREE.PointsMaterial({size:4,vertexColors:true,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+  const carLights=new THREE.Points(lgeo,lightMat); carLights.frustumCulled=false; scene.add(carLights);
+  const M4=new THREE.Matrix4(), Q=new THREE.Quaternion(), V3=new THREE.Vector3(), SC=new THREE.Vector3(1,1,1), YA=new THREE.Vector3(0,1,0);
+  function moveCars(dt){
+    carS.forEach((c,n)=>{
+      c.x+=c.v*dt; if(c.x>1600) c.x=-200; if(c.x<-200) c.x=1600;
+      const dz=shoreDz(c.x), ang=Math.atan2(-dz,1), off=BEACH+1.2+(c.lane?ROADW*0.73:ROADW*0.27);
+      // 道路の幅方向は海岸線の法線に沿ってずらす
+      const nx=-dz/Math.hypot(1,dz)*0, z=shoreZ(c.x)+off;
+      V3.set(c.x+nx,WALL,z); Q.setFromAxisAngle(YA,ang); M4.compose(V3,Q,SC); cars.setMatrixAt(n,M4);
+      const dir=Math.sign(c.v), fx=Math.cos(ang)*2.3*dir, fz=-Math.sin(ang)*2.3*dir;
+      lp2.set([c.x+fx,WALL+0.8,z+fz, c.x-fx,WALL+0.8,z-fz],n*6);
+      lc2.set([1,0.96,0.85, 1,0.15,0.1],n*6);
+    });
+    cars.instanceMatrix.needsUpdate=true; lgeo.attributes.position.needsUpdate=true;
+  }
+  carS.forEach(()=>{}); lgeo.attributes.color.needsUpdate=true; moveCars(0);
+  // 雨
+  const RN=700, rp=[], re=[];
+  for(let n=0;n<RN;n++){ const x=(Math.random()-.5)*80, y=Math.random()*32, z=-50+Math.random()*70; rp.push(x,y,z,x,y,z); re.push(0,1); }
+  const rg=new THREE.BufferGeometry(); rg.setAttribute("position",new THREE.Float32BufferAttribute(rp,3)); rg.setAttribute("aEnd",new THREE.Float32BufferAttribute(re,1));
+  const RU={uTime:U.uTime,uRain:{value:0},uRainCol:{value:new THREE.Color(0xdde8ee)}};
+  const rain=new THREE.LineSegments(rg,new THREE.ShaderMaterial({uniforms:RU,transparent:true,depthWrite:false,
+    vertexShader:`uniform float uTime,uRain; attribute float aEnd; varying float vA;
+      void main(){ vec3 p=position; p.y=mod(p.y-uTime*18.0,32.0)-2.0; p.y-=aEnd*1.5; p.x+=aEnd*0.35; vA=uRain*(0.15+0.6*aEnd); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }`,
+    fragmentShader:`uniform vec3 uRainCol; varying float vA; void main(){ gl_FragColor=vec4(uRainCol,vA*0.6); }`}));
+  rain.frustumCulled=false; scene.add(rain);
+
+  // サイズの基準になる、ラインナップで待つサーファー
+  const sc=document.createElement("canvas"); sc.width=128; sc.height=80; const x2=sc.getContext("2d");
+  x2.fillStyle="#E8E2D2"; x2.beginPath(); x2.ellipse(64,66,56,7,0,0,Math.PI*2); x2.fill();
+  x2.fillStyle="#0B1216"; x2.beginPath(); x2.moveTo(52,66); x2.quadraticCurveTo(50,34,60,26); x2.lineTo(70,26); x2.quadraticCurveTo(78,36,76,66); x2.closePath(); x2.fill();
+  x2.beginPath(); x2.arc(65,18,9,0,Math.PI*2); x2.fill();
+  const stex=new THREE.CanvasTexture(sc);
+  const SURF=[[0,4,8],[0,12,12],[0,-2,14],[0,8,18],[0,18,10],[1,-3,10],[1,7,14]];
+  const surfers=SURF.map(()=>{ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:stex,transparent:true,depthWrite:false,fog:false})); s.center.set(.5,.12); s.scale.set(2.2,1.375,1); scene.add(s); return s; });
+
+  // 色
+  const PAL={
+    sunny:{top:"#2C7ACB",hor:"#BFE0F1",sea:"#0C4470",shallow:"#1C7C8C",line:"#5CB0E4",crest:"#E9FBFF"},
+    cloud:{top:"#7E8E98",hor:"#C6CFD3",sea:"#2A4450",shallow:"#3E6468",line:"#7B9BA6",crest:"#E4ECEE"},
+    rain:{top:"#47535B",hor:"#87949A",sea:"#1C2D35",shallow:"#2E4A4E",line:"#5C7A86",crest:"#C6D4D8"},
+    storm:{top:"#23292E",hor:"#535E65",sea:"#111A20",shallow:"#1E3236",line:"#4A6470",crest:"#B9C7CC"}
+  };
+  const group=k=>k==="sun"||k==="partly"?"sunny":k==="cloud"||k==="fog"?"cloud":k==="thunder"?"storm":"rain";
+  function palette(kind,hour,score){
+    const g=group(kind), b=PAL[g], c={}; for(const x in b) c[x]=new THREE.Color(b[x]);
+    let glow=new THREE.Color("#FFFFFF"), amt=g==="sunny"?.35:g==="cloud"?.08:0, gx=.5;
+    if(hour<=7){ c.hor.lerp(new THREE.Color("#F4D6C2"),g==="sunny"?.42:.18); c.top.lerp(new THREE.Color("#7FA0CC"),.3); glow=new THREE.Color("#FFD9B0"); amt=g==="sunny"?.6:amt; gx=.18; }
+    else if(hour>=15){ const w=g==="sunny"?.55:.22; c.hor.lerp(new THREE.Color("#F2A76A"),w); c.top.lerp(new THREE.Color("#4B5F99"),.35); c.line.lerp(new THREE.Color("#F0B48A"),w*.45); c.crest.lerp(new THREE.Color("#FFE2C4"),w*.5); glow=new THREE.Color("#FFB070"); amt=g==="sunny"?.9:amt; gx=.72; }
+    if(kind==="partly"){ c.top.lerp(new THREE.Color("#8FA6B8"),.25); amt*=.7; }
+    const s=clamp(score/100,0,1); c.line.lerp(c.crest,s*.15);
+    return {c,glow,amt,gx,fuji:g==="sunny"?(kind==="sun"?1:.6):0,int:.6+.4*s};
+  }
+
+  // 割れ方の計算（ここが「いい」のアルゴリズムと対応する）
+  function breakModel(k,i,e){
+    const r=e.raw, p=P[k], [tmin,tmax]=tideRange[k];
+    const Hb=clamp(r.h,0.1,3.5), T=Math.max(r.sp,3);
+    const d0=Math.max(0.05,0.35+(r.lvl-(tmin+tmax)/2));          // 潮位で岸の水深が変わる
+    const db=Math.max(Hb,0.25)/0.78;                              // 波高が水深の0.78倍で砕ける
+    const ub=BOOST.map(bst=>Math.max(3,(db-d0)/SLOPE+bst*(1-0.5*r.tn)));
+    const L0=1.56*T*T, xi=0.05/Math.sqrt(Hb/L0);                  // イリバーレン数：大きいほど掘れる
+    const wind=r.wtype==="オフショア"?1.15:r.wtype==="サイド"?.85:.55;
+    const hollow=clamp(clamp((xi-0.3)/0.5,0,1)*wind*(1-0.55*r.tn),0,1);
+    // うねりの向きが良ければAフレーム、東うねりや大きすぎる日は横に広がるワイド
+    const over=r.h>p.sizeMax?clamp(1-(r.h-p.sizeMax)/0.8,0.15,1):1;
+    const sl=0.08+0.72*clamp((e.f.dir-0.35)/0.65,0,1)*over;
+    const theta=clamp(r.sd-p.facing+15,-45,45)*Math.PI/180;
+    const kx=(4*Math.PI*Math.PI/(G*T*T))*Math.sin(theta);
+    const chop=clamp((r.wtype==="オフショア"?.1:r.wtype==="サイド"?.45:1)*(0.2+r.ws/7)+r.ww*.6,0,2.2);
+    let type;
+    if(Hb<0.35) type="ほぼフラット";
+    else if(r.wtype==="オンショア"&&r.ws>4) type="オンショアで崩れ気味";
+    else if(sl<0.3) type="ワイド（ダンパー気味）";
+    else if(r.tn>0.66&&hollow<0.35) type="たるい";
+    else if(hollow>0.6&&Hb>=0.9) type="Aフレーム・掘れ気味";
+    else type="Aフレーム";
+    return {Hb,d0,ub,hollow,sl,kx,chop,omega:2*Math.PI/T,spray:r.wtype==="オフショア"?clamp(r.ws/6,0.2,1):0,flat:clamp((Hb-0.2)/0.3,0,1),type};
+  }
+
+  // CPU側の水面の高さ（サーファーを波に乗せるため。シェーダーの割れる前と同じ式）
+  function surfaceY(x,u,t){
+    const d=Math.max(0.05,cur.d0+SLOPE*u), d00=Math.max(0.05,cur.d0);
+    const phi=(2*cur.omega/(G*SLOPE))*(Math.sqrt(G*d)-Math.sqrt(G*d00));
+    const pk=dx=>dx<0?-dx*cur.sl:dx*cur.sl*2.4;
+    const ub=Math.max(cur.ub0-pk(x-PEAKX[0]),cur.ub1-pk(x-PEAKX[1]),cur.ub2-pk(x-PEAKX[2]),2);
+    const q=1-clamp((u-ub)/45,0,1), ph0=cur.omega*t+phi+cur.kx*x, ph=ph0+q*0.88*(0.45+0.55*cur.hollow)*Math.sin(ph0);
+    const s01=0.5+0.5*Math.sin(ph), env=0.7+0.3*Math.cos(ph0/7+1.3);
+    const db=Math.max(cur.hb,0.25)/0.78, H=Math.max(cur.hb,0.05)*env*Math.pow(clamp(db/d,0.05,1),0.25);
+    return H*(Math.pow(s01,1+q*(1.2+2.8*cur.hollow))-0.32);
+  }
+
+  const cur={lights:0,hb:1,d0:.3,ub0:60,ub1:50,ub2:40,hollow:.5,sl:.7,kx:0,chop:.2,omega:.65,spray:0,flat:1,rain:0,int:1,fuji:0,glowAmt:0,glowX:.5}, tgt={...cur};
+  const cc={top:C(),hor:C(),sea:C(),shallow:C(),line:C(),crest:C(),glow:C()}, tc={top:C(),hor:C(),sea:C(),shallow:C(),line:C(),crest:C(),glow:C()};
+  let thunder=false, first=true, running=false, visible=true, last=performance.now();
+
+  function apply(){
+    U.uHb.value=cur.hb; U.uD0.value=cur.d0; U.uUb0.value=cur.ub0; U.uUb1.value=cur.ub1; U.uUb2.value=cur.ub2; U.uHollow.value=cur.hollow; U.uSl.value=cur.sl;
+    U.uKx.value=cur.kx; U.uChop.value=cur.chop; U.uOmega.value=cur.omega; U.uSpray.value=cur.spray; U.uFlat.value=cur.flat; U.uInt.value=cur.int;
+    RU.uRain.value=cur.rain; rain.visible=cur.rain>0.01;
+    U.uSea.value.copy(cc.sea); U.uShallow.value.copy(cc.shallow); U.uHor.value.copy(cc.hor); U.uLine.value.copy(cc.line); U.uCrest.value.copy(cc.crest);
+    SU.uTop.value.copy(cc.top); SU.uGlow.value.copy(cc.glow); SU.uGlowAmt.value=cur.glowAmt; SU.uGlowX.value=cur.glowX;
+    islandMat.color.copy(cc.hor).lerp(cc.sea,.55); scene.fog.color.copy(cc.hor);
+    const dim=0.55+0.45*cur.int; landMat.color.setRGB(.25,.36,.3).lerp(cc.top,.15).multiplyScalar(dim); sandMat.color.setRGB(.85,.79,.66).lerp(cc.hor,.2).multiplyScalar(dim);
+    wallMat.color.setRGB(.62,.65,.63).lerp(cc.hor,.15).multiplyScalar(dim); roadMat.color.setRGB(.27,.29,.3).multiplyScalar(dim); carMat.color.setScalar(dim); lightMat.opacity=cur.lights; hillMat.color.copy(cc.hor).lerp(cc.top,.3);
+    fujiMat.color.copy(cc.hor).lerp(cc.top,.45); fujiMat.opacity=cur.fuji*.85; snowMat.opacity=cur.fuji*.9;
+    cam.position.set(PEAKX[0]-46,8.5+cur.hb*0.4,SHORE-(cur.ub0+2)); cam.lookAt(PEAKX[0]+30,cur.hb*0.3,SHORE-(cur.ub0+(cam.aspect<1?6:14)));
+    cam.getWorldDirection(FWD); FWD.y=0; FWD.normalize();
+    const hv=cam.position.clone().addScaledVector(FWD,1e5); hv.y=cam.position.y; hv.project(cam); SU.uHy.value=(hv.y+1)/2;
+    rain.position.set(cam.position.x+FWD.x*26,0,cam.position.z+FWD.z*26);
+    const t=U.uTime.value, ubs=[cur.ub0,cur.ub1,cur.ub2];
+    surfers.forEach((s,n)=>{ const [pk,dx,du]=SURF[n]; const u=ubs[pk]+du*(0.8+cur.hb*0.15), x=PEAKX[pk]+dx;
+      s.position.set(x,surfaceY(x,u,t)+0.02,shoreZ(x)-u); s.material.color.copy(cc.hor).lerp(new THREE.Color(1,1,1),.6); });
+  }
+  function step(dt){
+    const a=1-Math.exp(-dt*2.2);
+    for(const x in cur) cur[x]+=(tgt[x]-cur[x])*a;
+    for(const x in cc) cc[x].lerp(tc[x],a);
+  }
+  function resize(){
+    const w=box.clientWidth, h=box.clientHeight; if(!w||!h) return;
+    renderer.setSize(w,h,false); cam.aspect=w/h; cam.fov=cam.aspect<1?52:40; cam.updateProjectionMatrix();
+    SU.uAspect.value=w/h;
+    if(!running) draw();
+  }
+  function draw(){ apply(); renderer.render(scene,cam); }
+  function frame(now){
+    if(!running) return;
+    const dt=Math.min(.05,(now-last)/1000); last=now;
+    U.uTime.value+=dt*1.5; moveCars(dt); step(dt); draw();
+    requestAnimationFrame(frame);
+  }
+  function setRunning(on){
+    on=on&&!reduced&&visible&&!document.hidden;
+    if(on===running) return; running=on;
+    if(on){ last=performance.now(); requestAnimationFrame(frame); }
+  }
+  function strike(){
+    if(!thunder||reduced) return;
+    if(running){ flash.style.opacity=".55"; setTimeout(()=>flash.style.opacity="0",90); setTimeout(()=>{flash.style.opacity=".3"; setTimeout(()=>flash.style.opacity="0",70);},180); }
+    setTimeout(strike,2500+Math.random()*3500);
+  }
+
+  new ResizeObserver(resize).observe(box);
+  if("IntersectionObserver" in window) new IntersectionObserver(es=>{ visible=es[0].isIntersecting; setRunning(true); }).observe(box);
+  document.addEventListener("visibilitychange",()=>setRunning(true));
+
+  return {
+    update(k,i,e){
+      const r=e.raw, b=breakModel(k,i,e);
+      Object.assign(tgt,{hb:b.Hb,d0:b.d0,ub0:b.ub[0],ub1:b.ub[1],ub2:b.ub[2],hollow:b.hollow,sl:b.sl,kx:b.kx,chop:b.chop,omega:b.omega,spray:b.spray,flat:b.flat});
+      tgt.rain=r.kind==="drizzle"?.3:r.kind==="rain"||r.kind==="snow"?clamp(.45+r.pr/5,0,1):r.kind==="heavy"||r.kind==="thunder"?1:(r.pr>0?clamp(.2+r.pr/4,0,1):0);
+      const pl=palette(r.kind,i%24,e.score);
+      for(const x of ["top","hor","sea","shallow","line","crest"]) tc[x].copy(pl.c[x]);
+      tc.glow.copy(pl.glow); tgt.glowAmt=pl.amt; tgt.glowX=pl.gx; tgt.fuji=pl.fuji; tgt.int=pl.int;
+      const hr=i%24; tgt.lights=hr<=6||hr>=17?1:hr===7||hr===16?.6:(r.kind==='rain'||r.kind==='heavy'||r.kind==='thunder'||r.kind==='fog'?.45:.08);
+      if(first||reduced){ Object.assign(cur,tgt); for(const x in cc) cc[x].copy(tc[x]); first=false; if(reduced) U.uTime.value=2.0; }
+      const wasThunder=thunder; thunder=r.kind==="thunder"; if(thunder&&!wasThunder) setTimeout(strike,800);
+      resize(); setRunning(true); if(!running) draw();
+      return b.type;
+    }
+  };
+})();
+
+const PRESETS={
+  "いい日":{h:1.3,sp:11,sd:195,dirf:1,wtype:"オフショア",ws:3,wd:15,tn:.15,kind:"sun",wc:0,hour:7,score:92},
+  "東うねり":{h:1.2,sp:8,sd:95,dirf:.35,wtype:"オフショア",ws:3,wd:15,tn:.25,kind:"partly",wc:2,hour:9,score:48},
+  "満潮":{h:1.0,sp:9,sd:190,dirf:1,wtype:"オフショア",ws:2,wd:15,tn:.95,kind:"sun",wc:1,hour:11,score:44},
+  "オンショア":{h:1.1,sp:6,sd:190,dirf:1,wtype:"オンショア",ws:7,wd:195,tn:.3,kind:"cloud",wc:3,hour:13,score:25},
+  "デカすぎ":{h:2.6,sp:13,sd:185,dirf:1,wtype:"オフショア",ws:4,wd:15,tn:.3,kind:"cloud",wc:3,hour:8,score:35},
+  "フラット":{h:.25,sp:6,sd:180,dirf:1,wtype:"オフショア",ws:1,wd:15,tn:.4,kind:"sun",wc:0,hour:10,score:15}
+};
+function markPreset(name){ document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===name))); }
+function showPreset(name){
+  const k=state.point, i0=state.sel??0, ps=PRESETS[name], base=evalHour(k,i0), [tmin,tmax]=tideRange[k];
+  const raw={...base.raw,h:ps.h,sp:ps.sp,sd:ps.sd,wtype:ps.wtype,ws:ps.ws,wd:ps.wd,tn:ps.tn,lvl:tmin+(tmax-tmin)*ps.tn,kind:ps.kind,wc:ps.wc,pr:ps.kind==="rain"?2:0,ww:ps.wtype==="オンショア"?.6:.05,trend:"下げ"};
+  const i=i0-(i0%24)+ps.hour;
+  const btype=Sea.update(k,i,{score:ps.score,f:{...base.f,dir:ps.dirf},raw});
+  document.getElementById("vizcap").textContent=`サンプル：${name}（実際の予報ではありません）`;
+  document.getElementById("heroWhen").textContent=`サンプル：${name}`; document.getElementById("heroScore").textContent=ps.score; document.getElementById("heroVerdict").textContent=verdict(ps.score); window.scrollTo({top:0,behavior:"smooth"});
+  setVizChips(btype,raw); markPreset(name);
+}
+function renderPresets(){
+  const el=document.getElementById("presets");
+  el.innerHTML='<span class="plab">海の絵の見え方サンプル</span>'+Object.keys(PRESETS).map(n=>`<button type="button" data-p="${n}" aria-pressed="false">${n}</button>`).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>showPreset(b.dataset.p));
+}
+renderPresets();
+function renderAll(){ renderTabs(); renderHeatmap(); renderBest(); renderDetail(); renderParams(); updateModDot(); }
+async function init(){
+  document.getElementById("fetched").textContent = "最新の予報を取得中…";
+  try{ DATA = await loadLive(); document.getElementById("fetched").textContent = `予報データ ${DATA.fetched} 取得`; }
+  catch(e){ DATA = SNAPSHOT; document.getElementById("fetched").textContent = `最新の予報を取得できませんでした。${DATA.fetched} 時点のデータを表示中`; }
+  computeTideRange(); state.sel=null; renderAll();
+}
+
+// ホーム画面に追加の案内。環境ごとに出し分ける（確認用に ?a2hs=ios|ioschrome|line|android|off で強制できる）
+(()=>{
+  const el=document.getElementById("a2hs"), body=document.getElementById("a2hsBody"), arrow=document.getElementById("a2hsArrow");
+  const ua=navigator.userAgent, q=new URLSearchParams(location.search).get("a2hs");
+  const standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+  const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const isLINE=/ Line\//i.test(ua), isInApp=isLINE||/FBAN|FBAV|Instagram/i.test(ua), isCriOS=/CriOS/.test(ua), isAndroid=/Android/i.test(ua);
+  let deferred=null;
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  const KEY="a2hs-dismissed-at", WAIT=14*24*3600e3;
+  let dismissed=false; try{ dismissed=Date.now()-(+localStorage.getItem(KEY)||0)<WAIT; }catch(e){}
+  const SHARE=`<svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`, PLUS=`<svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
+  function render(mode){
+    el.classList.toggle("top",mode==="ioschrome"); arrow.className="a2arrow"+(mode==="line"||mode==="android"?" none":"");
+    if(mode==="ios"||mode==="ioschrome"){
+      body.innerHTML=`<div class="a2steps">
+        <div class="a2step"><i>1</i><span>${mode==="ios"?"下の":"右上の"} ${SHARE} をタップ</span></div>
+        <span class="a2sep">›</span>
+        <div class="a2step"><i>2</i><span>${PLUS} ホーム画面に追加</span></div></div>`;
+    }else if(mode==="line"){
+      const u=new URL(location.href); u.searchParams.delete("a2hs"); u.searchParams.set("openExternalBrowser","1");
+      body.innerHTML=`<a class="a2btn" href="${u.toString()}">${isIOS||q==="line"?"Safari":"ブラウザ"}で開いて追加</a>`;
+    }else if(mode==="android"){
+      body.innerHTML=`<button class="a2btn" id="a2hsInstall" type="button">追加する</button>`;
+      document.getElementById("a2hsInstall").onclick=async()=>{ if(!deferred){ hide(false); return; } deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred=null; hide(true); };
+    }
+  }
+  function show(mode){ render(mode); el.hidden=false; }
+  function hide(remember){ el.hidden=true; if(remember){ try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){} } }
+  document.getElementById("a2hsClose").onclick=()=>hide(true);
+  if(q){ if(q!=="off") show(q); return; }
+  if(standalone||dismissed) return;
+  let mode=null;
+  if(isLINE) mode="line";
+  else if(isIOS&&!isInApp) mode=isCriOS?"ioschrome":"ios";
+  if(mode){ setTimeout(()=>show(mode),2500); return; }
+  window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferred=e; if(isAndroid) setTimeout(()=>show("android"),2500); });
+  window.addEventListener("appinstalled",()=>hide(true));
+})();
+computeTideRange(); renderAll(); init();
+</script>
+
+</body>
+</html>
