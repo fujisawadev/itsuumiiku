@@ -2,7 +2,7 @@
 const COORDS = {minegahara:[35.303,139.508]};
 const NAMES = {minegahara:"峰ヶ原"};
 const DEFAULTS = {
-  minegahara:{facing:195,sizeMin:.8,sizeMax:2.0,tide:.5,onTol:2.5,eastLimit:125,wTide:.7,wWind:1,wSize:1.1,wDir:.7,wPer:.6,wWx:.6,
+  minegahara:{facing:195,sizeMin:.8,sizeMax:2.0,tide:.5,onTol:2.5,eastLimit:125,bestDir:215,wTide:.7,wWind:1,wSize:1.1,wDir:.7,wPer:.6,wWx:.6,
     note:"七里ヶ浜のリーフ混じりのポイント。サイズがある日に良くなり、潮の影響はビーチより小さめという想定。"}
 };
 const PKEYS = Object.keys(NAMES);
@@ -108,7 +108,10 @@ function evalHour(k,i){
   else fS = 1;
   // うねりの向き：東うねりはダンパー
   let fD;
-  if(sd<p.eastLimit) fD=0.35; else if(sd<p.eastLimit+25) fD=0.7; else if(sd<=230) fD=1; else fD=0.7;
+  // 東うねりはダンパーで大きく減点。それより南は、いちばんいい向き（既定は南西寄り）に近いほど高く、なめらかに変える
+  if(sd<p.eastLimit) fD=0.35;
+  else if(sd<=p.bestDir){ const t=clamp((sd-p.eastLimit)/Math.max(p.bestDir-p.eastLimit,1)); fD=0.55+0.45*t*t*(3-2*t); }
+  else fD=clamp(1-0.18*Math.pow((sd-p.bestDir)/55,2),0.6,1);
   // 周期：長いほどうねりにパワーとまとまりがある
   const fP = clamp((sp-4)/4,0.2,1);
   // 天気：晴れは減点なし。雨は降水量で段階的に下げ、雷は安全のため大きく下げる
