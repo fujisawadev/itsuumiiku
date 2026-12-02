@@ -24,7 +24,7 @@ function sizeLabel(h){
   if(h<.3) return "膝下"; if(h<.45) return "膝"; if(h<.6) return "腿"; if(h<.8) return "腰"; if(h<.95) return "腹";
   if(h<1.2) return "胸"; if(h<1.4) return "肩"; if(h<1.8) return "頭"; if(h<2.3) return "頭オーバー"; return "ダブル級";
 }
-function swellLabel(d){ if(d<115) return "東"; if(d<145) return "南東"; if(d<205) return "南"; if(d<240) return "南西"; return "西"; }
+function swellLabel(d){ return dir16(d); } // うねりが来る向き（16方位）
 const DAYS = ["日","月","火","水","木","金","土"];
 function wxKind(c){
   if(c<=1) return "sun"; if(c===2) return "partly"; if(c===3) return "cloud"; if(c===45||c===48) return "fog";
